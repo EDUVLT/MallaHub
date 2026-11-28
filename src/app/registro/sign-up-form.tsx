@@ -1,0 +1,80 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { type FormEvent, useState } from "react";
+import { FormError } from "@/components/auth/auth-card";
+import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { authErrorMessage, signUp } from "@/lib/auth/client";
+
+export function SignUpForm() {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const email = String(data.get("email")).trim().toLowerCase();
+
+    setPending(true);
+    setError("");
+    const { error } = await signUp.email({
+      name: String(data.get("name")).trim(),
+      email,
+      password: String(data.get("password")),
+    });
+    setPending(false);
+
+    if (error) {
+      setError(authErrorMessage(error));
+      return;
+    }
+    router.push(`/verificar?email=${encodeURIComponent(email)}`);
+  }
+
+  return (
+    <form onSubmit={onSubmit}>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="name">Nombre</FieldLabel>
+          <Input id="name" name="name" autoComplete="name" required />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="email">Correo</FieldLabel>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="tu.nombre@utec.edu.pe"
+            required
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="password">Contraseña</FieldLabel>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={128}
+            required
+          />
+          <FieldDescription>Al menos 8 caracteres.</FieldDescription>
+        </Field>
+        <FormError message={error} />
+        <Button type="submit" disabled={pending}>
+          {pending ? "Creando cuenta…" : "Crear cuenta"}
+        </Button>
+      </FieldGroup>
+    </form>
+  );
+}

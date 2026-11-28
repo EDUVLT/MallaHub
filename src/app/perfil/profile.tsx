@@ -1,0 +1,99 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { api } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
+import { signOut } from "@/lib/auth/client";
+
+type MyProfile = components["schemas"]["MyProfile"];
+
+const ROLE_LABEL: Record<MyProfile["role"], string> = {
+  user: "Usuario",
+  moderator: "Moderador",
+  admin: "Administrador",
+};
+
+export function Profile() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<MyProfile | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    api.GET("/api/me").then(({ data, response }) => {
+      if (response.status === 401) {
+        router.replace("/ingresar");
+        return;
+      }
+      if (data) setProfile(data);
+      else setFailed(true);
+    });
+  }, [router]);
+
+  async function onSignOut() {
+    await signOut();
+    router.push("/");
+    router.refresh();
+  }
+
+  if (failed) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        No pudimos cargar tu perfil. Inténtalo de nuevo más tarde.
+      </p>
+    );
+  }
+  if (!profile) {
+    return <p className="text-sm text-muted-foreground">Cargando…</p>;
+  }
+
+  const verification = profile.studentVerification;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>{profile.name}</CardTitle>
+          <CardDescription>{profile.email}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3 text-sm">
+          <div className="flex justify-between gap-4">
+            <span className="text-muted-foreground">Rol</span>
+            <span>{ROLE_LABEL[profile.role]}</span>
+          </div>
+          <div className="flex justify-between gap-4">
+            <span className="text-muted-foreground">Estudiante</span>
+            {verification ? (
+              <span className="text-right">
+                Verificado · {verification.institutionName}
+              </span>
+            ) : (
+              <span className="text-right text-muted-foreground">
+                No verificado
+              </span>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {!verification && (
+        <p className="text-sm text-muted-foreground">
+          Para aportar materiales necesitas una cuenta con correo institucional
+          (por ahora, @utec.edu.pe).
+        </p>
+      )}
+
+      <Button variant="outline" onClick={onSignOut} className="self-start">
+        Cerrar sesión
+      </Button>
+    </div>
+  );
+}
