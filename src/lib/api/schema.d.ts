@@ -52,6 +52,198 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/academic/universities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ExplorerController_universities"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/academic/universities/{university}/programs/{program}/curricula/{curriculum}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ExplorerController_curriculum"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/academic/courses/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ExplorerController_course"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/countries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["AdminAcademicController_countries"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/universities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["AdminAcademicController_universities"];
+    put?: never;
+    post: operations["AdminAcademicController_createUniversity"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/universities/{id}/programs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["AdminAcademicController_createProgram"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/programs/{id}/curricula": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["AdminAcademicController_createCurriculum"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["AdminAcademicController_curriculum"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations["AdminAcademicController_updateCurriculum"];
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/entries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["AdminAcademicController_addEntry"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/entries/{entryId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations["AdminAcademicController_removeEntry"];
+    options?: never;
+    head?: never;
+    patch: operations["AdminAcademicController_updateEntry"];
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/entries/{entryId}/prerequisites": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations["AdminAcademicController_setPrerequisites"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/courses/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["AdminAcademicController_course"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations["AdminAcademicController_updateCourse"];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -127,6 +319,173 @@ export interface components {
         /** Format: date-time */
         verifiedAt: string;
       } | null;
+    };
+    UniversityList: {
+      id: string;
+      slug: string;
+      name: string;
+      shortName: string | null;
+      country: {
+        code: string;
+        name: string;
+      };
+      website: string | null;
+      programs: {
+        id: string;
+        slug: string;
+        name: string;
+        curricula: {
+          id: string;
+          slug: string;
+          name: string;
+          validFrom: number | null;
+          /** @enum {string} */
+          origin: "official" | "community";
+          /** @enum {string} */
+          status: "draft" | "published";
+        }[];
+      }[];
+    }[];
+    CurriculumView: {
+      id: string;
+      slug: string;
+      name: string;
+      validFrom: number | null;
+      /** @enum {string} */
+      origin: "official" | "community";
+      /** @enum {string} */
+      status: "draft" | "published";
+      sourceUrl: string | null;
+      notes: string | null;
+      /** Format: date-time */
+      updatedAt: string;
+      university: {
+        id: string;
+        slug: string;
+        name: string;
+        shortName: string | null;
+      };
+      program: {
+        id: string;
+        slug: string;
+        name: string;
+      };
+      terms: number;
+      totalCredits: number;
+      entries: {
+        id: string;
+        courseId: string | null;
+        code: string | null;
+        name: string;
+        isSlot: boolean;
+        /** @enum {string} */
+        kind: "required" | "elective";
+        term: number;
+        credits: number | null;
+        minCredits: number | null;
+        position: number;
+        prerequisites: string[];
+      }[];
+    };
+    CourseView: {
+      id: string;
+      code: string | null;
+      name: string;
+      description: string | null;
+      university: {
+        slug: string;
+        name: string;
+        shortName: string | null;
+      };
+      appearances: {
+        curriculum: {
+          id: string;
+          slug: string;
+          name: string;
+          /** @enum {string} */
+          status: "draft" | "published";
+          /** @enum {string} */
+          origin: "official" | "community";
+        };
+        program: {
+          slug: string;
+          name: string;
+        };
+        term: number;
+        credits: number | null;
+        minCredits: number | null;
+        /** @enum {string} */
+        kind: "required" | "elective";
+        prerequisites: {
+          courseId: string | null;
+          name: string;
+        }[];
+        unlocks: {
+          courseId: string | null;
+          name: string;
+        }[];
+      }[];
+    };
+    CountryList: {
+      code: string;
+      name: string;
+    }[];
+    CreateUniversity: {
+      name: string;
+      shortName?: string | null;
+      countryCode: string;
+      website?: string | null;
+    };
+    Created: {
+      id: string;
+      slug: string;
+    };
+    CreateProgram: {
+      name: string;
+    };
+    CreateCurriculum: {
+      name: string;
+      validFrom?: number | null;
+      notes?: string | null;
+    };
+    UpdateCurriculum: {
+      name?: string;
+      validFrom?: number | null;
+      notes?: string | null;
+      /** @enum {string} */
+      status?: "draft" | "published";
+      /** @enum {string} */
+      origin?: "official" | "community";
+      sourceUrl?: string | null;
+    };
+    AddCurriculumEntry: {
+      courseName?: string | null;
+      courseCode?: string | null;
+      label?: string | null;
+      /** @enum {string} */
+      kind: "required" | "elective";
+      term: number;
+      credits?: number | null;
+      minCredits?: number | null;
+    };
+    EntryCreated: {
+      entryId: string;
+      courseId: string | null;
+    };
+    UpdateCurriculumEntry: {
+      term?: number;
+      credits?: number | null;
+      minCredits?: number | null;
+      /** @enum {string} */
+      kind?: "required" | "elective";
+    };
+    SetPrerequisites: {
+      requires: string[];
+    };
+    UpdateCourse: {
+      name?: string;
+      code?: string | null;
+      description?: string | null;
     };
   };
   responses: never;
@@ -308,6 +667,465 @@ export interface operations {
       };
       /** @description Sin sesión iniciada */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ExplorerController_universities: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UniversityList"];
+        };
+      };
+    };
+  };
+  ExplorerController_curriculum: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        university: string;
+        program: string;
+        curriculum: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CurriculumView"];
+        };
+      };
+      /** @description No existe o no está publicada */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ExplorerController_course: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CourseView"];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_countries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CountryList"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_universities: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UniversityList"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_createUniversity: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateUniversity"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Created"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_createProgram: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateProgram"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Created"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_createCurriculum: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCurriculum"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Created"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_curriculum: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CurriculumView"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_updateCurriculum: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCurriculum"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_addEntry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddCurriculumEntry"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EntryCreated"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_removeEntry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_updateEntry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCurriculumEntry"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_setPrerequisites: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetPrerequisites"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_course: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CourseView"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_updateCourse: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCourse"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo admins */
+      403: {
         headers: {
           [name: string]: unknown;
         };

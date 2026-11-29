@@ -14,6 +14,12 @@ export function SiteHeader() {
           MallaHub
         </Link>
         <nav className="flex items-center gap-2">
+          <Link
+            href="/universidades"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            Mallas
+          </Link>
           {isPending ? null : session ? (
             <Link
               href="/perfil"

@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { curriculumHref, ORIGIN_LABEL } from "@/lib/api/academic";
+import { serverApi } from "@/lib/api/server";
+
+export const metadata: Metadata = { title: "Universidades · MallaHub" };
+
+export default function UniversitiesPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-12">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Universidades</h1>
+        <p className="text-muted-foreground">
+          Elige una carrera para ver su malla, ciclo por ciclo.
+        </p>
+      </div>
+      <Suspense fallback={<p className="text-muted-foreground">Cargando…</p>}>
+        <UniversityList />
+      </Suspense>
+    </main>
+  );
+}
+
+async function UniversityList() {
+  const api = await serverApi();
+  const { data, error } = await api.GET("/api/academic/universities");
+  if (error || !data) {
+    return (
+      <p role="alert" className="text-destructive">
+        No pudimos cargar las universidades. Inténtalo de nuevo más tarde.
+      </p>
+    );
+  }
+  if (data.length === 0) {
+    return (
+      <p className="text-muted-foreground">Todavía no hay mallas publicadas.</p>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {data.map((u) => (
+        <Card key={u.id}>
+          <CardHeader>
+            <CardTitle>{u.shortName ?? u.name}</CardTitle>
+            <CardDescription>
+              {u.shortName ? `${u.name} · ` : ""}
+              {u.country.name}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {u.programs.map((p) => (
+              <div key={p.id} className="flex flex-col gap-1">
+                <span className="font-medium">{p.name}</span>
+                <ul className="flex flex-wrap gap-2 text-sm">
+                  {p.curricula.map((c) => (
+                    <li key={c.id}>
+                      <Link
+                        href={curriculumHref(u.slug, p.slug, c.slug)}
+                        className="underline underline-offset-4 hover:text-foreground"
+                      >
+                        {c.name}
+                      </Link>{" "}
+                      <span className="text-muted-foreground">
+                        ({ORIGIN_LABEL[c.origin].toLowerCase()})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}

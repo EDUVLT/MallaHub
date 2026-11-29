@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -96,9 +97,16 @@ export function Profile() {
         </p>
       )}
 
-      <Button variant="outline" onClick={onSignOut} className="self-start">
-        Cerrar sesión
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        {profile.role === "admin" && (
+          <Link href="/admin" className={buttonVariants()}>
+            Administrar mallas
+          </Link>
+        )}
+        <Button variant="outline" onClick={onSignOut}>
+          Cerrar sesión
+        </Button>
+      </div>
     </div>
   );
 }

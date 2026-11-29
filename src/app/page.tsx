@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-4 px-4 py-24">
@@ -7,7 +10,12 @@ export default function Home() {
         Mallas curriculares, cursos y recursos académicos organizados por país,
         universidad y carrera, mantenidos por la comunidad.
       </p>
-      <p className="text-sm text-muted-foreground">En construcción.</p>
+      <Link
+        href="/universidades"
+        className={buttonVariants({ className: "self-start" })}
+      >
+        Explorar mallas
+      </Link>
     </main>
   );
 }
