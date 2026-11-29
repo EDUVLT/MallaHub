@@ -7,9 +7,11 @@ import { useSession } from "@/lib/auth/client";
 import {
   differences,
   fromServer,
+  inferPrerequisites,
   isEmpty,
   normalize,
   type PlanEntries,
+  type PlanEntry,
   type PlanStatus,
   type ServerPlan,
   toServer,
@@ -57,6 +59,10 @@ export function usePlan(curriculum: CurriculumView, meta: PlanMeta) {
   const [sync, setSync] = useState<SyncState>("idle");
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [undo, setUndo] = useState<{
+    message: string;
+    previous: PlanEntries;
+  } | null>(null);
 
   // Lo que leen las funciones asíncronas: siempre el valor más reciente.
   const ref = useRef({
@@ -332,32 +338,105 @@ export function usePlan(curriculum: CurriculumView, meta: PlanMeta) {
     r.timer = setTimeout(() => void push(), SAVE_DELAY_MS);
   }
 
-  const setStatus = (id: string, status: PlanStatus) =>
-    update((prev) => ({
-      ...prev,
-      [id]: { status, period: prev[id]?.period ?? null },
-    }));
+  /** "A, B, C y 4 más". */
+  const names = (ids: string[]) => {
+    const byId = new Map(curriculum.entries.map((e) => [e.id, e.name]));
+    const list = ids.map((id) => byId.get(id) ?? "");
+    return list.length > 4
+      ? `${list.slice(0, 3).join(", ")} y ${list.length - 3} más`
+      : list.join(", ");
+  };
 
-  const setPeriod = (id: string, period: string | null) =>
-    update((prev) => ({
+  /**
+   * Cambio que además infiere prerrequisitos: si un curso está aprobado o en curso, toda su
+   * cadena de prerrequisitos ya se aprobó (aunque haya sido en otro ciclo). Se avisa qué se
+   * marcó, con opción a deshacer.
+   */
+  function updateInferring(
+    fn: (prev: PlanEntries) => PlanEntries,
+    touched: string[],
+    message?: (inferred: number) => string | null,
+    keep?: Set<string>,
+  ) {
+    const previous = ref.current.entries;
+    const { entries: next, inferred } = inferPrerequisites(
+      curriculum,
+      fn(previous),
+      touched,
+      keep,
+    );
+    update(() => next);
+    const text =
+      message?.(inferred.length) ??
+      (inferred.length
+        ? `También marcamos como completados sus prerrequisitos: ${names(inferred)}.`
+        : null);
+    setUndo(text ? { message: text, previous } : null);
+  }
+
+  const patch =
+    (id: string, change: Partial<PlanEntry>) => (prev: PlanEntries) => ({
       ...prev,
-      [id]: { status: prev[id]?.status ?? "pending", period },
-    }));
+      [id]: {
+        status: prev[id]?.status ?? "pending",
+        period: prev[id]?.period ?? null,
+        enrollment: prev[id]?.enrollment ?? 1,
+        ...change,
+      },
+    });
+
+  const setStatus = (id: string, status: PlanStatus) =>
+    updateInferring(patch(id, { status }), [id]);
+
+  const setPeriod = (id: string, period: string | null) => {
+    setUndo(null);
+    update(patch(id, { period }));
+  };
+
+  /** Veces matriculado: 1, 2 (bica), 3 (trica). */
+  const setEnrollment = (id: string, enrollment: number) => {
+    setUndo(null);
+    update(patch(id, { enrollment }));
+  };
 
   /** Marca como completados todos los cursos de un ciclo. */
-  const completeTerm = (term: number) =>
-    update((prev) => {
+  const completeTerm = (term: number) => {
+    const ids = curriculum.entries
+      .filter((e) => e.term === term)
+      .map((e) => e.id);
+    updateInferring((prev) => {
       const next = { ...prev };
-      for (const e of curriculum.entries) {
-        if (e.term === term) {
-          next[e.id] = {
-            status: "completed",
-            period: prev[e.id]?.period ?? null,
-          };
-        }
-      }
+      for (const id of ids)
+        next[id] = { ...patch(id, {})(prev)[id], status: "completed" };
       return next;
-    });
+    }, ids);
+  };
+
+  /**
+   * Aplica lo importado del historial: manda sobre los cursos que trae; el resto del plan
+   * se conserva. Después se infieren prerrequisitos (p. ej. cursos convalidados).
+   */
+  const importEntries = (imported: PlanEntries) =>
+    updateInferring(
+      (prev) => ({ ...prev, ...imported }),
+      Object.keys(imported),
+      (inferred) =>
+        `Importamos ${Object.keys(imported).length} cursos de tu historial${
+          inferred
+            ? ` y marcamos ${inferred} prerrequisitos como completados (por ejemplo, convalidados)`
+            : ""
+        }.`,
+      // Lo que dice el historial manda: la inferencia solo completa lo que no trae.
+      new Set(Object.keys(imported)),
+    );
+
+  /** Deshace el último cambio con inferencia o importación. */
+  const undoLast = () => {
+    if (!undo) return;
+    const previous = undo.previous;
+    setUndo(null);
+    update(() => previous);
+  };
 
   /** Activa la sincronización (el estudiante ya dio su consentimiento). */
   async function enableSync() {
@@ -467,9 +546,14 @@ export function usePlan(curriculum: CurriculumView, meta: PlanMeta) {
     notice,
     busy,
     dismissNotice: () => setNotice(null),
+    undo: undo?.message ?? null,
+    undoLast,
+    dismissUndo: () => setUndo(null),
     setStatus,
     setPeriod,
+    setEnrollment,
     completeTerm,
+    importEntries,
     enableSync,
     disableSync,
     resolve,

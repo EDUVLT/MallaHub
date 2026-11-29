@@ -13,6 +13,7 @@ interface Row {
   path: string;
   completed: number;
   inProgress: number;
+  failed: number;
   total: number | null;
   synced: boolean;
 }
@@ -70,6 +71,8 @@ export function MyPlans() {
                     ? "completado"
                     : "completados"}
                   {r.inProgress > 0 && ` · ${r.inProgress} en curso`}
+                  {r.failed > 0 &&
+                    ` · ${r.failed} ${r.failed === 1 ? "desaprobado" : "desaprobados"}`}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   {r.synced ? (

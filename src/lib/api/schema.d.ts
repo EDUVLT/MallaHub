@@ -1058,6 +1058,7 @@ export interface components {
       updatedAt: string;
       completed: number;
       inProgress: number;
+      failed: number;
       total: number;
     }[];
     StudyPlan: {
@@ -1070,8 +1071,10 @@ export interface components {
     PlanEntry: {
       entryId: string;
       /** @enum {string} */
-      status: "pending" | "in_progress" | "completed";
+      status: "pending" | "in_progress" | "completed" | "failed";
       period: string | null;
+      /** @default 1 */
+      enrollment: number;
     };
   };
   responses: never;
@@ -2207,8 +2210,10 @@ export interface operations {
           entries: {
             entryId: string;
             /** @enum {string} */
-            status: "pending" | "in_progress" | "completed";
+            status: "pending" | "in_progress" | "completed" | "failed";
             period: string | null;
+            /** @default 1 */
+            enrollment?: number;
           }[];
         };
       };

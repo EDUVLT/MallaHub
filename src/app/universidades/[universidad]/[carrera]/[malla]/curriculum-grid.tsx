@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CheckCheck, CircleDot, LoaderCircle } from "lucide-react";
+import { Check, CheckCheck, CircleDot, LoaderCircle, X } from "lucide-react";
 import Link from "next/link";
 import {
   type ReactNode,
@@ -18,10 +18,13 @@ import {
   type CurriculumView,
 } from "@/lib/api/academic";
 import {
-  PERIOD_MAX,
+  enrollmentLabel,
+  makePeriod,
   type PlanEntries,
   type PlanStatus,
+  STAGES,
   STATUS_LABEL,
+  splitPeriod,
 } from "@/lib/planner/plan";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +36,7 @@ export interface GridPlan {
   periods: string[];
   setStatus: (entryId: string, status: PlanStatus) => void;
   setPeriod: (entryId: string, period: string | null) => void;
+  setEnrollment: (entryId: string, enrollment: number) => void;
   completeTerm: (term: number) => void;
 }
 
@@ -174,6 +178,7 @@ export function CurriculumGrid({
                         ? {
                             status: plan.entries[entry.id]?.status ?? "pending",
                             period: plan.entries[entry.id]?.period ?? null,
+                            enrollment: plan.entries[entry.id]?.enrollment ?? 1,
                             available: plan.available.has(entry.id),
                           }
                         : undefined
@@ -313,7 +318,12 @@ function CourseNode({
   role: Role | null;
   dimmed: boolean;
   onSelect: () => void;
-  progress?: { status: PlanStatus; period: string | null; available: boolean };
+  progress?: {
+    status: PlanStatus;
+    period: string | null;
+    enrollment: number;
+    available: boolean;
+  };
 }) {
   const sub = role === "selected" ? "opacity-80" : "text-muted-foreground";
   const done = progress?.status === "completed";
@@ -329,6 +339,7 @@ function CourseNode({
         entry.isSlot && "border-dashed bg-muted",
         done && "border-success/60 bg-success/10",
         progress?.status === "in_progress" && "border-info/70",
+        progress?.status === "failed" && "border-destructive/60",
         role && NODE_STYLE[role],
         dimmed && "opacity-35",
       )}
@@ -466,7 +477,7 @@ function Details({
           )}
         </div>
       </div>
-      {plan && <PlanControls entry={entry} requires={requires} plan={plan} />}
+      {plan && <PlanControls key={entry.id} entry={entry} plan={plan} />}
       <div className="flex items-center justify-between gap-3">
         {entry.courseId ? (
           <Link
@@ -494,21 +505,24 @@ function Details({
 function NodeProgress({
   status,
   period,
+  enrollment,
   available,
   selected,
 }: {
   status: PlanStatus;
   period: string | null;
+  enrollment: number;
   available: boolean;
   selected: boolean;
 }) {
+  const tone = (color: string) => (selected ? "text-inherit" : color);
   let badge: ReactNode = null;
   if (status === "completed") {
     badge = (
       <span
         className={cn(
           "inline-flex items-center gap-0.5 font-medium",
-          selected ? "text-inherit" : "text-success",
+          tone("text-success"),
         )}
       >
         <Check aria-hidden className="size-3" strokeWidth={3} />
@@ -520,11 +534,23 @@ function NodeProgress({
       <span
         className={cn(
           "inline-flex items-center gap-0.5 font-medium",
-          selected ? "text-inherit" : "text-info",
+          tone("text-info"),
         )}
       >
         <LoaderCircle aria-hidden className="size-3" />
         En curso
+      </span>
+    );
+  } else if (status === "failed") {
+    badge = (
+      <span
+        className={cn(
+          "inline-flex items-center gap-0.5 font-medium",
+          tone("text-destructive"),
+        )}
+      >
+        <X aria-hidden className="size-3" strokeWidth={3} />
+        Desaprobado
       </span>
     );
   } else if (available) {
@@ -532,7 +558,7 @@ function NodeProgress({
       <span
         className={cn(
           "inline-flex items-center gap-0.5",
-          selected ? "text-inherit" : "text-muted-foreground",
+          tone("text-muted-foreground"),
         )}
       >
         <CircleDot aria-hidden className="size-3" />
@@ -540,116 +566,216 @@ function NodeProgress({
       </span>
     );
   }
-  if (!badge && !period) return null;
+  // Bica/trica: la matrícula actual (o la próxima, si se desaprobó).
+  const repeat =
+    status === "failed"
+      ? enrollment + 1
+      : status !== "pending" && enrollment > 1
+        ? enrollment
+        : null;
+  if (!badge && !period && !repeat) return null;
   return (
-    <span className="flex items-center justify-between gap-1 text-[0.7rem]">
+    <span className="flex flex-wrap items-center justify-between gap-1 text-[0.7rem]">
       {badge ?? <span />}
-      {period && (
-        <span
-          className={cn(
-            "rounded px-1 font-mono",
-            selected ? "bg-white/15" : "bg-muted text-muted-foreground",
-          )}
-        >
-          {period}
-        </span>
-      )}
+      <span className="flex gap-1">
+        {repeat && (
+          <span
+            title={
+              status === "failed"
+                ? `La próxima matrícula sería ${enrollmentLabel(repeat).toLowerCase()}`
+                : undefined
+            }
+            className={cn(
+              "rounded px-1 font-medium",
+              selected
+                ? "bg-white/15"
+                : "bg-highlight-soft text-highlight-foreground",
+            )}
+          >
+            {status === "failed" ? "Próx.: " : ""}
+            {enrollmentLabel(repeat)}
+          </span>
+        )}
+        {period && (
+          <span
+            className={cn(
+              "rounded px-1 font-mono",
+              selected ? "bg-white/15" : "bg-muted text-muted-foreground",
+            )}
+          >
+            {period}
+          </span>
+        )}
+      </span>
     </span>
   );
 }
 
-const STATUS_ORDER: PlanStatus[] = ["pending", "in_progress", "completed"];
+const STATUS_ORDER: PlanStatus[] = [
+  "pending",
+  "in_progress",
+  "completed",
+  "failed",
+];
+const STATUS_ACTIVE: Record<PlanStatus, string> = {
+  pending: "bg-foreground text-background",
+  in_progress: "bg-info text-white dark:text-background",
+  completed: "bg-success text-white dark:text-background",
+  failed: "bg-destructive text-white",
+};
 
-/** Marcar el curso como pendiente, en curso o completado y ubicarlo en un período. */
+const fieldClass =
+  "h-10 rounded-lg border border-input bg-transparent px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30";
+
+/**
+ * Estado del curso, período (año y etapa: verano, ciclo 1, ciclo 2) y veces matriculado
+ * (bica, trica).
+ */
 function PlanControls({
   entry,
-  requires,
   plan,
 }: {
   entry: CurriculumEntry;
-  requires: CurriculumEntry[];
   plan: GridPlan;
 }) {
   const id = useId();
   const current = plan.entries[entry.id];
   const status = current?.status ?? "pending";
-  const [period, setPeriod] = useState(current?.period ?? "");
-  const missing = requires.filter(
-    (r) => plan.entries[r.id]?.status !== "completed",
-  );
+  const enrollment = current?.enrollment ?? 1;
+  const period = splitPeriod(current?.period ?? null);
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({ length: 12 }, (_, i) => thisYear + 2 - i);
+  if (period && !years.includes(period.year)) years.push(period.year);
 
-  const savePeriod = () => {
-    const value = period.trim() || null;
-    if (value !== (current?.period ?? null)) plan.setPeriod(entry.id, value);
+  const setYear = (value: string) => {
+    if (!value) return plan.setPeriod(entry.id, null);
+    plan.setPeriod(entry.id, makePeriod(Number(value), period?.stage ?? 1));
   };
+  const setStage = (value: string) =>
+    plan.setPeriod(
+      entry.id,
+      makePeriod(period?.year ?? thisYear, Number(value)),
+    );
 
   return (
     <div className="flex flex-col gap-3 border-t pt-3">
       <h3 className="font-medium">Mi avance</h3>
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-        <fieldset>
-          <legend className="sr-only">Estado del curso</legend>
-          <div className="inline-flex rounded-lg border p-0.5">
-            {STATUS_ORDER.map((s) => (
-              <label
-                key={s}
-                className={cn(
-                  "inline-flex min-h-10 cursor-pointer items-center rounded-md px-3 text-sm transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                  status === s
-                    ? s === "completed"
-                      ? "bg-success text-white dark:text-background"
-                      : s === "in_progress"
-                        ? "bg-info text-white dark:text-background"
-                        : "bg-foreground text-background"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                <input
-                  type="radio"
-                  name={`estado-${id}`}
-                  value={s}
-                  checked={status === s}
-                  onChange={() => plan.setStatus(entry.id, s)}
-                  className="sr-only"
-                />
-                {STATUS_LABEL[s]}
-              </label>
-            ))}
+      <fieldset>
+        <legend className="sr-only">Estado del curso</legend>
+        <div className="grid grid-cols-2 gap-0.5 rounded-lg border p-0.5 sm:inline-grid sm:grid-cols-4">
+          {STATUS_ORDER.map((s) => (
+            <label
+              key={s}
+              className={cn(
+                "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md px-3 text-sm transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                status === s
+                  ? STATUS_ACTIVE[s]
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <input
+                type="radio"
+                name={`estado-${id}`}
+                value={s}
+                checked={status === s}
+                onChange={() => plan.setStatus(entry.id, s)}
+                className="sr-only"
+              />
+              {STATUS_LABEL[s]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <fieldset className="flex flex-col gap-1">
+          <legend className="text-xs text-muted-foreground">
+            {status === "pending" ? "Lo planeas llevar en" : "Lo llevaste en"}
+          </legend>
+          <div className="flex gap-2">
+            <label className="sr-only" htmlFor={`anio-${id}`}>
+              Año
+            </label>
+            <select
+              id={`anio-${id}`}
+              value={period?.year ?? ""}
+              onChange={(e) => setYear(e.target.value)}
+              className={cn(fieldClass, "w-24")}
+            >
+              <option value="">Año</option>
+              {years
+                .sort((a, b) => b - a)
+                .map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+            </select>
+            <label className="sr-only" htmlFor={`etapa-${id}`}>
+              Etapa
+            </label>
+            <select
+              id={`etapa-${id}`}
+              value={period?.stage ?? ""}
+              disabled={!period}
+              onChange={(e) => setStage(e.target.value)}
+              className={cn(fieldClass, "w-32 disabled:opacity-50")}
+            >
+              {!period && <option value="">Etapa</option>}
+              {STAGES.map((st) => (
+                <option key={st.value} value={st.value}>
+                  {st.label} (-{st.value})
+                </option>
+              ))}
+            </select>
           </div>
         </fieldset>
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor={`periodo-${id}`}
-            className="text-xs text-muted-foreground"
-          >
-            Período (opcional)
-          </label>
-          <input
-            id={`periodo-${id}`}
-            list={`periodos-${id}`}
-            value={period}
-            maxLength={PERIOD_MAX}
-            placeholder="2026-1"
-            onChange={(e) => setPeriod(e.target.value)}
-            onBlur={savePeriod}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") savePeriod();
-            }}
-            className="h-10 w-32 rounded-lg border border-input bg-transparent px-2.5 placeholder:text-muted-foreground text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
-          />
-          <datalist id={`periodos-${id}`}>
-            {plan.periods.map((p) => (
-              <option key={p} value={p} />
-            ))}
-          </datalist>
-        </div>
+
+        {status !== "pending" && (
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor={`vez-${id}`}
+              className="text-xs text-muted-foreground"
+            >
+              Veces matriculado
+            </label>
+            <select
+              id={`vez-${id}`}
+              value={enrollment}
+              onChange={(e) =>
+                plan.setEnrollment(entry.id, Number(e.target.value))
+              }
+              className={cn(fieldClass, "w-36")}
+            >
+              <option value={1}>1.ª vez</option>
+              <option value={2}>2.ª vez (bica)</option>
+              <option value={3}>3.ª vez (trica)</option>
+              {enrollment > 3 && (
+                <option value={enrollment}>{enrollment}.ª vez</option>
+              )}
+            </select>
+          </div>
+        )}
       </div>
-      {status !== "pending" && missing.length > 0 && (
+
+      {status === "failed" && (
         <p className="text-xs text-muted-foreground">
-          Ojo: aún no marcas como completado{" "}
-          {missing.map((m) => m.name).join(", ")}.
+          La próxima vez que lo lleves será tu{" "}
+          {enrollment + 1 === 2
+            ? "bica"
+            : enrollment + 1 === 3
+              ? "trica"
+              : `${enrollment + 1}.ª matrícula`}
+          . Cuando lo apruebes, márcalo como completado y elige{" "}
+          {enrollment + 1 === 2 ? "«2.ª vez»" : "la vez correspondiente"}.
         </p>
       )}
+      {(status === "completed" || status === "in_progress") &&
+        entry.prerequisites.length > 0 && (
+          <p className="text-xs text-muted-foreground">
+            Sus prerrequisitos se marcan como completados automáticamente.
+          </p>
+        )}
     </div>
   );
 }

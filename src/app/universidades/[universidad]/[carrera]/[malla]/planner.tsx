@@ -16,8 +16,11 @@ import type { CurriculumView } from "@/lib/api/academic";
 import {
   countStatus,
   differences,
+  enrollmentLabel,
   type PlanEntries,
+  periodLabel,
   planStats,
+  STATUS_LABEL,
 } from "@/lib/planner/plan";
 import type { PlanMeta } from "@/lib/planner/storage";
 import {
@@ -27,6 +30,7 @@ import {
 } from "@/lib/planner/use-plan";
 import { cn } from "@/lib/utils";
 import { CurriculumGrid } from "./curriculum-grid";
+import { ImportHistory } from "./import-history";
 
 /** Malla con el planificador personal encima: avance, sincronización y conflictos. */
 export function CurriculumPlanner({
@@ -44,7 +48,13 @@ export function CurriculumPlanner({
 
   return (
     <>
-      <PlanBar plan={plan} stats={stats} />
+      <PlanBar
+        plan={plan}
+        stats={stats}
+        curriculum={curriculum}
+        // El formato del Excel es el del sistema académico de UTEC.
+        importable={meta.path.startsWith("/universidades/utec/")}
+      />
       <CurriculumGrid
         curriculum={curriculum}
         plan={
@@ -55,6 +65,7 @@ export function CurriculumPlanner({
                 periods: stats.periods,
                 setStatus: plan.setStatus,
                 setPeriod: plan.setPeriod,
+                setEnrollment: plan.setEnrollment,
                 completeTerm: plan.completeTerm,
               }
             : undefined
@@ -80,7 +91,17 @@ export function CurriculumPlanner({
 
 type Stats = ReturnType<typeof planStats>;
 
-function PlanBar({ plan, stats }: { plan: PlanState; stats: Stats }) {
+function PlanBar({
+  plan,
+  stats,
+  curriculum,
+  importable,
+}: {
+  plan: PlanState;
+  stats: Stats;
+  curriculum: CurriculumView;
+  importable: boolean;
+}) {
   const [consent, setConsent] = useState(false);
   const [stopping, setStopping] = useState(false);
   const pct = stats.total
@@ -105,6 +126,8 @@ function PlanBar({ plan, stats }: { plan: PlanState; stats: Stats }) {
                 </span>{" "}
                 cursos completados
                 {stats.inProgress > 0 && ` · ${stats.inProgress} en curso`}
+                {stats.failed > 0 &&
+                  ` · ${stats.failed} ${stats.failed === 1 ? "desaprobado" : "desaprobados"}`}
                 {stats.totalCredits > 0 &&
                   ` · ${stats.creditsDone} de ${stats.totalCredits} créditos`}
               </>
@@ -114,11 +137,19 @@ function PlanBar({ plan, stats }: { plan: PlanState; stats: Stats }) {
           </p>
         </div>
         {plan.ready && (
-          <SyncControls
-            plan={plan}
-            onEnable={() => setConsent(true)}
-            onDisable={() => setStopping(true)}
-          />
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {importable && (
+              <ImportHistory
+                curriculum={curriculum}
+                onImport={plan.importEntries}
+              />
+            )}
+            <SyncControls
+              plan={plan}
+              onEnable={() => setConsent(true)}
+              onDisable={() => setStopping(true)}
+            />
+          </div>
         )}
       </div>
 
@@ -136,6 +167,30 @@ function PlanBar({ plan, stats }: { plan: PlanState; stats: Stats }) {
           style={{ width: `${pct}%` }}
         />
       </div>
+
+      {plan.undo && (
+        <output className="flex flex-wrap items-center justify-between gap-2 rounded-md border-l-2 border-success bg-success/10 px-3 py-2 text-sm">
+          <span className="min-w-0 text-pretty">{plan.undo}</span>
+          <span className="flex shrink-0 items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={plan.undoLast}
+              className="min-h-9"
+            >
+              Deshacer
+            </Button>
+            <button
+              type="button"
+              onClick={plan.dismissUndo}
+              aria-label="Cerrar aviso"
+              className="rounded p-2 hover:bg-black/5"
+            >
+              <X aria-hidden className="size-4" />
+            </button>
+          </span>
+        </output>
+      )}
 
       {plan.notice && (
         <output className="flex items-start justify-between gap-2 rounded-md border-l-2 border-highlight bg-highlight-soft px-3 py-2 text-sm">
@@ -357,6 +412,11 @@ function PlanOverview({
                   )}
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
+                  {entries[e.id]?.status === "failed" && (
+                    <span className="mr-1 rounded bg-highlight-soft px-1 font-medium text-highlight-foreground">
+                      {enrollmentLabel((entries[e.id]?.enrollment ?? 1) + 1)}
+                    </span>
+                  )}
                   Ciclo {e.term}
                   {e.credits != null && ` · ${e.credits} cr`}
                 </span>
@@ -371,7 +431,7 @@ function PlanOverview({
           Por período
         </h2>
         <p className="text-sm text-muted-foreground">
-          Asigna un período (por ejemplo, 2026-1) desde el detalle de cada
+          Elige año y etapa (verano, ciclo 1 o ciclo 2) desde el detalle de cada
           curso.
         </p>
         {byPeriod.length === 0 ? (
@@ -385,7 +445,7 @@ function PlanOverview({
               return (
                 <li key={period} className="rounded-lg border bg-card text-sm">
                   <h3 className="flex items-baseline justify-between gap-2 border-b px-3 py-2 font-medium">
-                    {period}
+                    {periodLabel(period)}
                     <span className="text-xs font-normal text-muted-foreground">
                       {courses.length}{" "}
                       {courses.length === 1 ? "curso" : "cursos"}
@@ -400,11 +460,11 @@ function PlanOverview({
                       >
                         <span className="min-w-0">{c.name}</span>
                         <span className="shrink-0 text-xs text-muted-foreground">
-                          {entries[c.id]?.status === "completed"
-                            ? "Completado"
-                            : entries[c.id]?.status === "in_progress"
-                              ? "En curso"
-                              : "Planificado"}
+                          {entries[c.id]?.status === "pending"
+                            ? "Planificado"
+                            : STATUS_LABEL[entries[c.id]?.status ?? "pending"]}
+                          {(entries[c.id]?.enrollment ?? 1) > 1 &&
+                            ` · ${enrollmentLabel(entries[c.id]?.enrollment ?? 1).toLowerCase()}`}
                         </span>
                       </li>
                     ))}
