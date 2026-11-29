@@ -52,6 +52,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/academic/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ExplorerController_search"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/academic/universities": {
     parameters: {
       query?: never;
@@ -319,6 +335,42 @@ export interface components {
         /** Format: date-time */
         verifiedAt: string;
       } | null;
+    };
+    SearchResults: {
+      universities: {
+        slug: string;
+        name: string;
+        shortName: string | null;
+        country: {
+          code: string;
+          name: string;
+        };
+      }[];
+      programs: {
+        slug: string;
+        name: string;
+        university: {
+          slug: string;
+          name: string;
+          shortName: string | null;
+        };
+        curriculum: {
+          slug: string;
+          name: string;
+          /** @enum {string} */
+          origin: "official" | "community";
+        };
+      }[];
+      courses: {
+        id: string;
+        code: string | null;
+        name: string;
+        university: {
+          slug: string;
+          name: string;
+          shortName: string | null;
+        };
+      }[];
     };
     UniversityList: {
       id: string;
@@ -671,6 +723,29 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  ExplorerController_search: {
+    parameters: {
+      query: {
+        q: string;
+        country?: string;
+        university?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SearchResults"];
+        };
       };
     };
   };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OriginBadge } from "@/components/brand/curriculum-badges";
 import { LoadingSwap } from "@/components/motion/transitions";
+import { SearchForm } from "@/components/search-form";
 import {
   Card,
   CardContent,
@@ -24,6 +25,7 @@ export default function UniversitiesPage() {
           Elige una carrera para ver su malla, ciclo por ciclo.
         </p>
       </div>
+      <SearchForm />
       <LoadingSwap>
         <UniversityList />
       </LoadingSwap>
@@ -50,7 +52,7 @@ async function UniversityList() {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {data.map((u) => (
-        <Card key={u.id}>
+        <Card key={u.id} id={u.slug} className="scroll-mt-6">
           <CardHeader>
             <CardTitle>{u.shortName ?? u.name}</CardTitle>
             <CardDescription>

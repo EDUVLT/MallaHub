@@ -393,6 +393,20 @@ function EntryEditor({
   reload,
 }: { entry: CurriculumEntry } & Props) {
   const [term, setTerm] = useState(entry.term);
+  // La descripción es del curso (no de la malla) y no viene en la vista de la malla.
+  const [description, setDescription] = useState<string | null>();
+  useEffect(() => {
+    if (!entry.courseId) return;
+    let alive = true;
+    api
+      .GET("/api/admin/academic/courses/{id}", {
+        params: { path: { id: entry.courseId } },
+      })
+      .then(({ data }) => alive && setDescription(data?.description ?? null));
+    return () => {
+      alive = false;
+    };
+  }, [entry.courseId]);
   const candidates = curriculum.entries
     .filter((e) => e.id !== entry.id && e.term < term)
     .sort((a, b) => a.term - b.term || a.position - b.position);
@@ -407,12 +421,23 @@ function EntryEditor({
         if (entry.courseId) {
           const name = String(form.get("name")).trim();
           const code = textOrNull(form.get("code"));
-          if (name !== entry.name || code !== entry.code) {
+          const newDescription = textOrNull(form.get("description"));
+          if (
+            name !== entry.name ||
+            code !== entry.code ||
+            (description !== undefined && newDescription !== description)
+          ) {
             const { error } = await api.PATCH(
               "/api/admin/academic/courses/{id}",
               {
                 params: { path: { id: entry.courseId } },
-                body: { name, code },
+                body: {
+                  name,
+                  code,
+                  ...(description !== undefined && {
+                    description: newDescription,
+                  }),
+                },
               },
             );
             if (error) return apiErrorMessage(error, FAILED);
@@ -456,6 +481,22 @@ function EntryEditor({
           </Labeled>
           <Labeled label="Código" className="w-28">
             <Input name="code" defaultValue={entry.code ?? ""} />
+          </Labeled>
+          <Labeled
+            label="Descripción del curso (se ve en su ficha y en todas sus mallas)"
+            className="w-full"
+          >
+            {description === undefined ? (
+              <p className="text-sm text-muted-foreground">Cargando…</p>
+            ) : (
+              <textarea
+                name="description"
+                maxLength={4000}
+                rows={3}
+                defaultValue={description ?? ""}
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              />
+            )}
           </Labeled>
         </>
       )}
