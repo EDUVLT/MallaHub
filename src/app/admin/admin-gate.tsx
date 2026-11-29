@@ -3,13 +3,24 @@
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
+
+type Role = components["schemas"]["MyProfile"]["role"];
 
 /**
- * Muestra el contenido solo a admins. La API valida el rol en cada petición; esto solo
- * evita enseñar formularios que fallarían.
+ * Muestra el contenido solo a los roles indicados (por defecto, admins). La API valida el
+ * rol en cada petición; esto solo evita enseñar formularios que fallarían.
  */
-export function AdminGate({ children }: { children: ReactNode }) {
+export function AdminGate({
+  children,
+  roles = ["admin"],
+}: {
+  children: ReactNode;
+  roles?: Role[];
+}) {
   const router = useRouter();
+  // Clave estable: un array por defecto cambia en cada render y repetiría la petición.
+  const allowed = roles.join(",");
   const [state, setState] = useState<"loading" | "admin" | "denied">("loading");
 
   useEffect(() => {
@@ -18,9 +29,11 @@ export function AdminGate({ children }: { children: ReactNode }) {
         router.replace("/ingresar");
         return;
       }
-      setState(data?.role === "admin" ? "admin" : "denied");
+      setState(
+        data && allowed.split(",").includes(data.role) ? "admin" : "denied",
+      );
     });
-  }, [router]);
+  }, [router, allowed]);
 
   if (state === "loading") {
     return <p className="text-sm text-muted-foreground">Cargando…</p>;
@@ -28,7 +41,9 @@ export function AdminGate({ children }: { children: ReactNode }) {
   if (state === "denied") {
     return (
       <p role="alert" className="text-sm text-destructive">
-        Esta sección es solo para administradores.
+        {roles.includes("moderator")
+          ? "Esta sección es solo para moderadores y administradores."
+          : "Esta sección es solo para administradores."}
       </p>
     );
   }

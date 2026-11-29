@@ -14,6 +14,7 @@ import {
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { signOut } from "@/lib/auth/client";
+import { MyContributions } from "./my-contributions";
 import { UsernameEditor } from "./username-editor";
 
 type MyProfile = components["schemas"]["MyProfile"];
@@ -103,10 +104,20 @@ export function Profile() {
             Administrar mallas
           </Link>
         )}
+        {(profile.role === "admin" || profile.role === "moderator") && (
+          <Link
+            href="/admin/recursos"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Revisar recursos
+          </Link>
+        )}
         <Button variant="outline" onClick={onSignOut}>
           Cerrar sesión
         </Button>
       </div>
+
+      {(verification || profile.role !== "user") && <MyContributions />}
     </div>
   );
 }

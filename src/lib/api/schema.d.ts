@@ -260,6 +260,118 @@ export interface paths {
     patch: operations["AdminAcademicController_updateCourse"];
     trace?: never;
   };
+  "/api/resources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ResourcesController_list"];
+    put?: never;
+    post: operations["ResourcesController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/resources/mine": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ResourcesController_mine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/resources/{id}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ResourcesController_finish"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/resources/{id}/download": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ResourcesController_file"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/moderation/resources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ResourceModerationController_pending"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/moderation/resources/{id}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ResourceModerationController_approve"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/moderation/resources/{id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ResourceModerationController_reject"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -539,6 +651,183 @@ export interface components {
       code?: string | null;
       description?: string | null;
     };
+    ResourceList: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        | "syllabus"
+        | "notes"
+        | "slides"
+        | "exercises"
+        | "exam"
+        | "project"
+        | "bibliography"
+        | "link";
+      title: string;
+      description: string | null;
+      period: string | null;
+      language: string | null;
+      authorName: string | null;
+      /** @enum {string} */
+      authorship:
+        | "own"
+        | "third_party"
+        | "institution"
+        | "instructor"
+        | "external";
+      /** @enum {string|null} */
+      license:
+        | "cc-by-4.0"
+        | "cc-by-sa-4.0"
+        | "cc-by-nc-4.0"
+        | "cc-by-nc-sa-4.0"
+        | "cc0-1.0"
+        | "institutional"
+        | "instructor-permission"
+        | null;
+      source: string | null;
+      instructorName: string | null;
+      url: string | null;
+      file: {
+        name: string;
+        contentType: string;
+        size: number;
+      } | null;
+      uploadedBy: string;
+      /** Format: date-time */
+      createdAt: string;
+    }[];
+    MyResourceList: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        | "syllabus"
+        | "notes"
+        | "slides"
+        | "exercises"
+        | "exam"
+        | "project"
+        | "bibliography"
+        | "link";
+      title: string;
+      description: string | null;
+      period: string | null;
+      language: string | null;
+      authorName: string | null;
+      /** @enum {string} */
+      authorship:
+        | "own"
+        | "third_party"
+        | "institution"
+        | "instructor"
+        | "external";
+      /** @enum {string|null} */
+      license:
+        | "cc-by-4.0"
+        | "cc-by-sa-4.0"
+        | "cc-by-nc-4.0"
+        | "cc-by-nc-sa-4.0"
+        | "cc0-1.0"
+        | "institutional"
+        | "instructor-permission"
+        | null;
+      source: string | null;
+      instructorName: string | null;
+      url: string | null;
+      file: {
+        name: string;
+        contentType: string;
+        size: number;
+      } | null;
+      uploadedBy: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** @enum {string} */
+      status: "uploading" | "pending" | "approved" | "rejected";
+      reviewNote: string | null;
+      course: {
+        id: string;
+        code: string | null;
+        name: string;
+      };
+    }[];
+    SubmitResourceResult: {
+      id: string;
+      /** @enum {string} */
+      status: "uploading" | "pending" | "approved" | "rejected";
+      upload: {
+        url: string;
+        /** @enum {string} */
+        method: "PUT";
+        headers: {
+          [key: string]: string;
+        };
+        /** Format: date-time */
+        expiresAt: string;
+      } | null;
+    };
+    ResourceStatusResult: {
+      /** @enum {string} */
+      status: "uploading" | "pending" | "approved" | "rejected";
+    };
+    ReviewQueue: {
+      id: string;
+      /** @enum {string} */
+      kind:
+        | "syllabus"
+        | "notes"
+        | "slides"
+        | "exercises"
+        | "exam"
+        | "project"
+        | "bibliography"
+        | "link";
+      title: string;
+      description: string | null;
+      period: string | null;
+      language: string | null;
+      authorName: string | null;
+      /** @enum {string} */
+      authorship:
+        | "own"
+        | "third_party"
+        | "institution"
+        | "instructor"
+        | "external";
+      /** @enum {string|null} */
+      license:
+        | "cc-by-4.0"
+        | "cc-by-sa-4.0"
+        | "cc-by-nc-4.0"
+        | "cc-by-nc-sa-4.0"
+        | "cc0-1.0"
+        | "institutional"
+        | "instructor-permission"
+        | null;
+      source: string | null;
+      instructorName: string | null;
+      url: string | null;
+      file: {
+        name: string;
+        contentType: string;
+        size: number;
+      } | null;
+      uploadedBy: string;
+      /** Format: date-time */
+      createdAt: string;
+      course: {
+        id: string;
+        code: string | null;
+        name: string;
+        university: string;
+      };
+      permissionEvidence: string | null;
+      uploader: {
+        id: string;
+        name: string;
+        isVerifiedStudent: boolean;
+      };
+    }[];
   };
   responses: never;
   parameters: never;
@@ -1201,6 +1490,225 @@ export interface operations {
       };
       /** @description Solo admins */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ResourcesController_list: {
+    parameters: {
+      query: {
+        courseId: string;
+        kind?:
+          | "syllabus"
+          | "notes"
+          | "slides"
+          | "exercises"
+          | "exam"
+          | "project"
+          | "bibliography"
+          | "link";
+        period?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResourceList"];
+        };
+      };
+    };
+  };
+  ResourcesController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          courseId: string;
+          /** @enum {string} */
+          kind:
+            | "syllabus"
+            | "notes"
+            | "slides"
+            | "exercises"
+            | "exam"
+            | "project"
+            | "bibliography"
+            | "link";
+          title: string;
+          description?: string | null;
+          period?: string | null;
+          language?: string | null;
+          authorName?: string | null;
+          /** @enum {string} */
+          authorship:
+            | "own"
+            | "third_party"
+            | "institution"
+            | "instructor"
+            | "external";
+          /** @enum {string|null} */
+          license?:
+            | "cc-by-4.0"
+            | "cc-by-sa-4.0"
+            | "cc-by-nc-4.0"
+            | "cc-by-nc-sa-4.0"
+            | "cc0-1.0"
+            | "institutional"
+            | "instructor-permission"
+            | null;
+          source?: string | null;
+          instructorName?: string | null;
+          permissionEvidence?: string | null;
+          url?: string | null;
+          file?: {
+            name: string;
+            size: number;
+          } | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SubmitResourceResult"];
+        };
+      };
+    };
+  };
+  ResourcesController_mine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyResourceList"];
+        };
+      };
+    };
+  };
+  ResourcesController_finish: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResourceStatusResult"];
+        };
+      };
+    };
+  };
+  ResourcesController_file: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Location: enlace firmado de descarga */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ResourceModerationController_pending: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReviewQueue"];
+        };
+      };
+    };
+  };
+  ResourceModerationController_approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ResourceModerationController_reject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          note: string;
+        };
+      };
+    };
+    responses: {
+      204: {
         headers: {
           [name: string]: unknown;
         };

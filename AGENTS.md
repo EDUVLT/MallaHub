@@ -17,3 +17,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Aparición al hacer scroll: añade la clase `reveal` a un bloque (CSS ligado al scroll, sin JS).
 - Tiempos y curvas en `globals.css` (`--duration-*`, `--ease-*`): lo que sale, rápido; lo que entra,
   con calma. Todo se desactiva con `prefers-reduced-motion`; respétalo en animaciones nuevas.
+
+## Recursos (Fase 3)
+
+- Página del curso (`/cursos/[id]`): sección «Recursos» renderizada en el servidor; el filtro por tipo es `?tipo=` (funciona sin JS).
+- Aportar: `/cursos/[id]/aportar`. El formulario pide lo que exige la licencia según la procedencia (propio, terceros, sílabo institucional, material del docente con permiso, enlace).
+- **Los archivos nunca pasan por Next ni por Vercel** (el proxy recorta cuerpos > 10 MB y Vercel > 4,5 MB): `submitResource` (`src/lib/api/resources.ts`) registra los datos por `/api`, sube con `PUT` directo al enlace firmado que devuelve la API y luego confirma. Descargar es un enlace a `/api/resources/:id/download`, que redirige a un enlace firmado.
+- «Mis aportes» en `/perfil`; cola de revisión en `/admin/recursos` (moderadores y admins).

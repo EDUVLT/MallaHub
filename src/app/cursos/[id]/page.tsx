@@ -3,21 +3,25 @@ import { notFound } from "next/navigation";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { curriculumHref, KIND_LABEL } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
+import { CourseResources } from "./course-resources";
 
 export const metadata = { title: "Curso · MallaHub" };
 
-export default function CoursePage({ params }: PageProps<"/cursos/[id]">) {
+export default function CoursePage({
+  params,
+  searchParams,
+}: PageProps<"/cursos/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-12">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-4 py-12">
       <LoadingSwap>
-        <Course params={params} />
+        <Course params={params} searchParams={searchParams} />
       </LoadingSwap>
     </main>
   );
 }
 
-async function Course({ params }: Pick<PageProps<"/cursos/[id]">, "params">) {
-  const { id } = await params;
+async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const api = await serverApi();
   const { data, response } = await api.GET("/api/academic/courses/{id}", {
     params: { path: { id } },
@@ -90,6 +94,11 @@ async function Course({ params }: Pick<PageProps<"/cursos/[id]">, "params">) {
           </div>
         ))}
       </section>
+
+      <CourseResources
+        courseId={id}
+        kind={typeof query.tipo === "string" ? query.tipo : undefined}
+      />
     </>
   );
 }
