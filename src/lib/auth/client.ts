@@ -13,6 +13,16 @@ export const authClient = createAuthClient({
 
 export const { useSession, signIn, signUp, signOut } = authClient;
 
+/** El backend no pudo enviar el correo con el código (503). */
+export const EMAIL_DELIVERY_FAILED = "EMAIL_DELIVERY_FAILED";
+
+/** Ruta de /verificar para un correo; `deliveryFailed` avisa que el código no salió. */
+export function verifyHref(email: string, deliveryFailed = false): string {
+  const params = new URLSearchParams({ email });
+  if (deliveryFailed) params.set("envio", "fallo");
+  return `/verificar?${params}`;
+}
+
 /** Traduce los códigos de error de Better Auth a mensajes para el usuario. */
 export function authErrorMessage(
   error: { code?: string; message?: string; status?: number } | null,
@@ -26,6 +36,8 @@ export function authErrorMessage(
       return "Correo o contraseña incorrectos.";
     case "EMAIL_NOT_VERIFIED":
       return "Aún no confirmaste tu correo.";
+    case "EMAIL_DELIVERY_FAILED":
+      return "No pudimos enviarte el código. Inténtalo de nuevo en unos minutos.";
     case "INVALID_OTP":
       return "El código no es correcto.";
     case "OTP_EXPIRED":

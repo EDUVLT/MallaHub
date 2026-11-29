@@ -7,7 +7,12 @@ import { FormError } from "@/components/auth/auth-card";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { authClient, authErrorMessage, signIn } from "@/lib/auth/client";
+import {
+  authClient,
+  authErrorMessage,
+  signIn,
+  verifyHref,
+} from "@/lib/auth/client";
 
 export function SignInForm() {
   const router = useRouter();
@@ -29,11 +34,11 @@ export function SignInForm() {
     if (error) {
       // Cuenta creada pero sin confirmar: mandamos un código nuevo y llevamos a confirmarlo.
       if (error.code === "EMAIL_NOT_VERIFIED" || error.status === 403) {
-        await authClient.emailOtp.sendVerificationOtp({
+        const sent = await authClient.emailOtp.sendVerificationOtp({
           email,
           type: "email-verification",
         });
-        router.push(`/verificar?email=${encodeURIComponent(email)}`);
+        router.push(verifyHref(email, Boolean(sent.error)));
         return;
       }
       setPending(false);

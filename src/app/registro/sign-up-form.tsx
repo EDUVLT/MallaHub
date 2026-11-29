@@ -11,7 +11,12 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { authErrorMessage, signUp } from "@/lib/auth/client";
+import {
+  authErrorMessage,
+  EMAIL_DELIVERY_FAILED,
+  signUp,
+  verifyHref,
+} from "@/lib/auth/client";
 
 export function SignUpForm() {
   const router = useRouter();
@@ -32,11 +37,16 @@ export function SignUpForm() {
     });
     setPending(false);
 
+    // La cuenta se crea aunque el correo falle: en /verificar se puede reenviar.
+    if (error?.code === EMAIL_DELIVERY_FAILED) {
+      router.push(verifyHref(email, true));
+      return;
+    }
     if (error) {
       setError(authErrorMessage(error));
       return;
     }
-    router.push(`/verificar?email=${encodeURIComponent(email)}`);
+    router.push(verifyHref(email));
   }
 
   return (

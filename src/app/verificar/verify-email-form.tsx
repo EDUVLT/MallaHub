@@ -18,7 +18,11 @@ export function VerifyEmailForm() {
   const params = useSearchParams();
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [otp, setOtp] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    params.get("envio") === "fallo"
+      ? "Tu cuenta está creada, pero no pudimos enviarte el código. Pulsa «Reenviar código»."
+      : "",
+  );
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
 
