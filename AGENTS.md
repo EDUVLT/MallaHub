@@ -23,4 +23,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Página del curso (`/cursos/[id]`): sección «Recursos» renderizada en el servidor; el filtro por tipo es `?tipo=` (funciona sin JS).
 - Aportar: `/cursos/[id]/aportar`. El formulario pide lo que exige la licencia según la procedencia (propio, terceros, sílabo institucional, material del docente con permiso, enlace).
 - **Los archivos nunca pasan por Next ni por Vercel** (el proxy recorta cuerpos > 10 MB y Vercel > 4,5 MB): `submitResource` (`src/lib/api/resources.ts`) registra los datos por `/api`, sube con `PUT` directo al enlace firmado que devuelve la API y luego confirma. Descargar es un enlace a `/api/resources/:id/download`, que redirige a un enlace firmado.
-- «Mis aportes» en `/perfil`; cola de revisión en `/admin/recursos` (moderadores y admins).
+- «Mis aportes» en `/perfil`; cola de revisión en `/moderacion` (moderadores y admins).
+- Vista previa (`ResourcePreview`): PDF con `pdfjs-dist` (import dinámico, páginas bajo demanda) e imágenes, en un `<dialog>`.
+
+## Moderación (Fase 4)
+
+- «Reportar» (`components/moderation/report-button.tsx`) en recursos, cursos y mallas; sin sesión pide un correo de contacto opcional.
+- Panel en `/moderacion` (moderadores y admins): indicadores, Pendientes, Reportes, Historial. `/admin/recursos` redirige ahí (`next.config.ts`).
+
+## Planificador (Fase 5)
+
+- Vive en la página de la malla (`planner.tsx` + `curriculum-grid.tsx`); la lógica está en `src/lib/planner/` (`plan.ts` puro, `storage.ts`, `use-plan.ts`).
+- **Privacidad:** por defecto el avance se guarda solo en el navegador (`mallahub:plan:<malla>`). Solo con consentimiento explícito («Sincronizar con mi cuenta») va a la API; «Dejar de sincronizar» lo borra de la cuenta. Un plan sincronizado deja un espejo ligado al usuario (`mallahub:plan:<malla>:u:<usuario>`) que no se muestra sin sesión.
+- **Nunca se mezclan versiones.** Si el dispositivo y la cuenta difieren (avance local de antes de iniciar sesión, o un 409 por edición desde otro dispositivo), `usePlan` expone `conflict` y un diálogo que no se puede cerrar obliga a elegir cuál conservar.
+- Sin conexión se sigue editando sobre el espejo (`dirty`) y se sube al volver (`online`).
+- `/perfil` → «Mis planes»: sincronizados (API) y los que solo están en este dispositivo (localStorage).

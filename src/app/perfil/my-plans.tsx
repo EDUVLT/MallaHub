@@ -1,0 +1,94 @@
+"use client";
+
+import { CloudCheck, HardDrive } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api/client";
+import { countStatus, type MyPlans as SyncedPlans } from "@/lib/planner/plan";
+import { listLocalPlans } from "@/lib/planner/storage";
+
+interface Row {
+  curriculumId: string;
+  label: string;
+  path: string;
+  completed: number;
+  inProgress: number;
+  total: number | null;
+  synced: boolean;
+}
+
+/**
+ * Planes de malla: los sincronizados con la cuenta y los que solo están en este
+ * dispositivo (estos no los conoce el servidor; se leen del navegador).
+ */
+export function MyPlans() {
+  const [rows, setRows] = useState<Row[] | null>(null);
+
+  useEffect(() => {
+    api.GET("/api/planner/plans").then(({ data }) => {
+      const synced: SyncedPlans = data ?? [];
+      const ids = new Set(synced.map((p) => p.curriculumId));
+      const local = listLocalPlans()
+        .filter((p) => !ids.has(p.curriculumId))
+        .map((p) => ({
+          curriculumId: p.curriculumId,
+          label: p.label,
+          path: p.path,
+          ...countStatus(p.entries),
+          total: null,
+          synced: false,
+        }));
+      setRows([...synced.map((p) => ({ ...p, synced: true })), ...local]);
+    });
+  }, []);
+
+  return (
+    <section aria-labelledby="mis-planes" className="flex flex-col gap-3">
+      <h2 id="mis-planes" className="font-semibold">
+        Mis planes
+      </h2>
+      {!rows && <p className="text-sm text-muted-foreground">Cargando…</p>}
+      {rows?.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          Aún no marcas tu avance en ninguna malla. Abre la de tu carrera y toca
+          un curso para empezar.
+        </p>
+      )}
+      <ul className="flex flex-col gap-2">
+        {rows?.map((r) => (
+          <li key={r.curriculumId}>
+            <Link
+              href={r.path}
+              className="flex flex-col gap-1 rounded-lg border bg-card p-3 text-sm transition-colors hover:bg-muted/60"
+            >
+              <span className="font-medium">{r.label}</span>
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span className="tabular-nums">
+                  {r.completed}
+                  {r.total != null && ` de ${r.total}`}{" "}
+                  {r.completed === 1 && r.total == null
+                    ? "completado"
+                    : "completados"}
+                  {r.inProgress > 0 && ` · ${r.inProgress} en curso`}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  {r.synced ? (
+                    <>
+                      <CloudCheck aria-hidden className="size-3.5" />
+                      Sincronizado
+                    </>
+                  ) : (
+                    <>
+                      <HardDrive aria-hidden className="size-3.5" />
+                      Solo en este dispositivo
+                    </>
+                  )}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

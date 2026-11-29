@@ -1,14 +1,40 @@
 "use client";
 
+import { Check, CheckCheck, CircleDot, LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { buttonVariants } from "@/components/ui/button";
 import {
   byTerm,
   type CurriculumEntry,
   type CurriculumView,
 } from "@/lib/api/academic";
+import {
+  PERIOD_MAX,
+  type PlanEntries,
+  type PlanStatus,
+  STATUS_LABEL,
+} from "@/lib/planner/plan";
 import { cn } from "@/lib/utils";
+
+/** Avance del estudiante sobre la malla (planificador). */
+export interface GridPlan {
+  entries: PlanEntries;
+  /** Pendientes que ya se pueden llevar. */
+  available: Set<string>;
+  periods: string[];
+  setStatus: (entryId: string, status: PlanStatus) => void;
+  setPeriod: (entryId: string, period: string | null) => void;
+  completeTerm: (term: number) => void;
+}
 
 type Role = "selected" | "requires" | "chain" | "unlocks";
 type Box = { x: number; y: number; w: number; h: number };
@@ -19,7 +45,13 @@ type Edge = { from: string; to: string };
  * lo exige. Al elegir un curso se resaltan sus prerrequisitos directos, la cadena completa
  * que hay detrás y los cursos que desbloquea; el resto se atenúa.
  */
-export function CurriculumGrid({ curriculum }: { curriculum: CurriculumView }) {
+export function CurriculumGrid({
+  curriculum,
+  plan,
+}: {
+  curriculum: CurriculumView;
+  plan?: GridPlan;
+}) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const byId = useMemo(
     () => new Map(curriculum.entries.map((e) => [e.id, e])),
@@ -111,9 +143,25 @@ export function CurriculumGrid({ curriculum }: { curriculum: CurriculumView }) {
                 aria-label={`Ciclo ${i + 1}`}
                 className="flex w-40 flex-col gap-3"
               >
-                <h2 className="text-center text-sm font-medium text-muted-foreground">
-                  Ciclo {i + 1}
-                </h2>
+                <div className="flex items-center justify-center gap-1">
+                  <h2 className="text-center text-sm font-medium text-muted-foreground">
+                    Ciclo {i + 1}
+                  </h2>
+                  {plan && entries.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => plan.completeTerm(i + 1)}
+                      title={`Marcar todo el ciclo ${i + 1} como completado`}
+                      aria-label={`Marcar todo el ciclo ${i + 1} como completado`}
+                      disabled={entries.every(
+                        (e) => plan.entries[e.id]?.status === "completed",
+                      )}
+                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-30"
+                    >
+                      <CheckCheck aria-hidden className="size-4" />
+                    </button>
+                  )}
+                </div>
                 {entries.map((entry) => (
                   <CourseNode
                     key={entry.id}
@@ -121,6 +169,15 @@ export function CurriculumGrid({ curriculum }: { curriculum: CurriculumView }) {
                     entry={entry}
                     role={roles.get(entry.id) ?? null}
                     dimmed={!!selected && !roles.has(entry.id)}
+                    progress={
+                      plan
+                        ? {
+                            status: plan.entries[entry.id]?.status ?? "pending",
+                            period: plan.entries[entry.id]?.period ?? null,
+                            available: plan.available.has(entry.id),
+                          }
+                        : undefined
+                    }
                     onSelect={() =>
                       setSelectedId(entry.id === selectedId ? null : entry.id)
                     }
@@ -137,11 +194,13 @@ export function CurriculumGrid({ curriculum }: { curriculum: CurriculumView }) {
           entry={selected}
           byId={byId}
           curriculum={curriculum}
+          plan={plan}
           onClose={() => setSelectedId(null)}
         />
       ) : (
         <p className="text-sm text-muted-foreground">
-          Toca un curso para ver qué necesitas antes y qué desbloquea.
+          Toca un curso para ver qué necesitas antes y qué desbloquea
+          {plan ? ", y para marcar tu avance." : "."}
         </p>
       )}
     </div>
@@ -247,14 +306,17 @@ function CourseNode({
   role,
   dimmed,
   onSelect,
+  progress,
 }: {
   ref: (node: HTMLElement | null) => void;
   entry: CurriculumEntry;
   role: Role | null;
   dimmed: boolean;
   onSelect: () => void;
+  progress?: { status: PlanStatus; period: string | null; available: boolean };
 }) {
   const sub = role === "selected" ? "opacity-80" : "text-muted-foreground";
+  const done = progress?.status === "completed";
   return (
     <button
       ref={ref}
@@ -265,6 +327,8 @@ function CourseNode({
       className={cn(
         "flex min-h-18 flex-col justify-between gap-1 rounded-lg border bg-card p-2 text-left text-xs shadow-xs outline-none transition-[opacity,colors] hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/60 motion-reduce:transition-none",
         entry.isSlot && "border-dashed bg-muted",
+        done && "border-success/60 bg-success/10",
+        progress?.status === "in_progress" && "border-info/70",
         role && NODE_STYLE[role],
         dimmed && "opacity-35",
       )}
@@ -284,6 +348,9 @@ function CourseNode({
           Requiere {entry.minCredits} cr aprobados
         </span>
       ) : null}
+      {progress && (
+        <NodeProgress {...progress} selected={role === "selected"} />
+      )}
     </button>
   );
 }
@@ -314,11 +381,13 @@ function Details({
   entry,
   byId,
   curriculum,
+  plan,
   onClose,
 }: {
   entry: CurriculumEntry;
   byId: Map<string, CurriculumEntry>;
   curriculum: CurriculumView;
+  plan?: GridPlan;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -397,6 +466,7 @@ function Details({
           )}
         </div>
       </div>
+      {plan && <PlanControls entry={entry} requires={requires} plan={plan} />}
       <div className="flex items-center justify-between gap-3">
         {entry.courseId ? (
           <Link
@@ -417,5 +487,169 @@ function Details({
         </button>
       </div>
     </section>
+  );
+}
+
+/** Estado del curso en el plan, dentro de su tarjeta (texto, no solo color). */
+function NodeProgress({
+  status,
+  period,
+  available,
+  selected,
+}: {
+  status: PlanStatus;
+  period: string | null;
+  available: boolean;
+  selected: boolean;
+}) {
+  let badge: ReactNode = null;
+  if (status === "completed") {
+    badge = (
+      <span
+        className={cn(
+          "inline-flex items-center gap-0.5 font-medium",
+          selected ? "text-inherit" : "text-success",
+        )}
+      >
+        <Check aria-hidden className="size-3" strokeWidth={3} />
+        Completado
+      </span>
+    );
+  } else if (status === "in_progress") {
+    badge = (
+      <span
+        className={cn(
+          "inline-flex items-center gap-0.5 font-medium",
+          selected ? "text-inherit" : "text-info",
+        )}
+      >
+        <LoaderCircle aria-hidden className="size-3" />
+        En curso
+      </span>
+    );
+  } else if (available) {
+    badge = (
+      <span
+        className={cn(
+          "inline-flex items-center gap-0.5",
+          selected ? "text-inherit" : "text-muted-foreground",
+        )}
+      >
+        <CircleDot aria-hidden className="size-3" />
+        Disponible
+      </span>
+    );
+  }
+  if (!badge && !period) return null;
+  return (
+    <span className="flex items-center justify-between gap-1 text-[0.7rem]">
+      {badge ?? <span />}
+      {period && (
+        <span
+          className={cn(
+            "rounded px-1 font-mono",
+            selected ? "bg-white/15" : "bg-muted text-muted-foreground",
+          )}
+        >
+          {period}
+        </span>
+      )}
+    </span>
+  );
+}
+
+const STATUS_ORDER: PlanStatus[] = ["pending", "in_progress", "completed"];
+
+/** Marcar el curso como pendiente, en curso o completado y ubicarlo en un período. */
+function PlanControls({
+  entry,
+  requires,
+  plan,
+}: {
+  entry: CurriculumEntry;
+  requires: CurriculumEntry[];
+  plan: GridPlan;
+}) {
+  const id = useId();
+  const current = plan.entries[entry.id];
+  const status = current?.status ?? "pending";
+  const [period, setPeriod] = useState(current?.period ?? "");
+  const missing = requires.filter(
+    (r) => plan.entries[r.id]?.status !== "completed",
+  );
+
+  const savePeriod = () => {
+    const value = period.trim() || null;
+    if (value !== (current?.period ?? null)) plan.setPeriod(entry.id, value);
+  };
+
+  return (
+    <div className="flex flex-col gap-3 border-t pt-3">
+      <h3 className="font-medium">Mi avance</h3>
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <fieldset>
+          <legend className="sr-only">Estado del curso</legend>
+          <div className="inline-flex rounded-lg border p-0.5">
+            {STATUS_ORDER.map((s) => (
+              <label
+                key={s}
+                className={cn(
+                  "inline-flex min-h-10 cursor-pointer items-center rounded-md px-3 text-sm transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                  status === s
+                    ? s === "completed"
+                      ? "bg-success text-white dark:text-background"
+                      : s === "in_progress"
+                        ? "bg-info text-white dark:text-background"
+                        : "bg-foreground text-background"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+              >
+                <input
+                  type="radio"
+                  name={`estado-${id}`}
+                  value={s}
+                  checked={status === s}
+                  onChange={() => plan.setStatus(entry.id, s)}
+                  className="sr-only"
+                />
+                {STATUS_LABEL[s]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="flex flex-col gap-1">
+          <label
+            htmlFor={`periodo-${id}`}
+            className="text-xs text-muted-foreground"
+          >
+            Período (opcional)
+          </label>
+          <input
+            id={`periodo-${id}`}
+            list={`periodos-${id}`}
+            value={period}
+            maxLength={PERIOD_MAX}
+            placeholder="2026-1"
+            onChange={(e) => setPeriod(e.target.value)}
+            onBlur={savePeriod}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") savePeriod();
+            }}
+            className="h-10 w-32 rounded-lg border border-input bg-transparent px-2.5 placeholder:text-muted-foreground text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
+          />
+          <datalist id={`periodos-${id}`}>
+            {plan.periods.map((p) => (
+              <option key={p} value={p} />
+            ))}
+          </datalist>
+        </div>
+      </div>
+      {status !== "pending" && missing.length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Ojo: aún no marcas como completado{" "}
+          {missing.map((m) => m.name).join(", ")}.
+        </p>
+      )}
+    </div>
   );
 }

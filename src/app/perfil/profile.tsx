@@ -15,6 +15,7 @@ import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { signOut } from "@/lib/auth/client";
 import { MyContributions } from "./my-contributions";
+import { MyPlans } from "./my-plans";
 import { UsernameEditor } from "./username-editor";
 
 type MyProfile = components["schemas"]["MyProfile"];
@@ -116,6 +117,8 @@ export function Profile() {
           Cerrar sesión
         </Button>
       </div>
+
+      <MyPlans />
 
       {(verification || profile.role !== "user") && <MyContributions />}
     </div>

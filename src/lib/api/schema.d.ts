@@ -500,6 +500,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/planner/plans": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["PlannerController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/planner/plans/{curriculumId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["PlannerController_get"];
+    put: operations["PlannerController_save"];
+    post?: never;
+    delete: operations["PlannerController_remove"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1018,6 +1050,29 @@ export interface components {
       /** Format: date-time */
       at: string;
     }[];
+    MyPlans: {
+      curriculumId: string;
+      label: string;
+      path: string;
+      revision: number;
+      updatedAt: string;
+      completed: number;
+      inProgress: number;
+      total: number;
+    }[];
+    StudyPlan: {
+      curriculumId: string;
+      revision: number;
+      entries: components["schemas"]["PlanEntry"][];
+      syncedSince: string;
+      updatedAt: string;
+    };
+    PlanEntry: {
+      entryId: string;
+      /** @enum {string} */
+      status: "pending" | "in_progress" | "completed";
+      period: string | null;
+    };
   };
   responses: never;
   parameters: never;
@@ -2093,6 +2148,98 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ModerationHistory"];
         };
+      };
+    };
+  };
+  PlannerController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyPlans"];
+        };
+      };
+    };
+  };
+  PlannerController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        curriculumId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StudyPlan"];
+        };
+      };
+    };
+  };
+  PlannerController_save: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        curriculumId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          baseRevision: number | null;
+          entries: {
+            entryId: string;
+            /** @enum {string} */
+            status: "pending" | "in_progress" | "completed";
+            period: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StudyPlan"];
+        };
+      };
+    };
+  };
+  PlannerController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        curriculumId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };
