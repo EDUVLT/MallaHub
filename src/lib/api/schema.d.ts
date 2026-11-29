@@ -115,6 +115,7 @@ export interface components {
     MyProfile: {
       id: string;
       name: string;
+      username: string | null;
       /** Format: email */
       email: string;
       /** @enum {string} */

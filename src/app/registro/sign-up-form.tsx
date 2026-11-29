@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { FormError } from "@/components/auth/auth-card";
+import { UsernameField } from "@/components/auth/username-field";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -17,11 +18,13 @@ import {
   signUp,
   verifyHref,
 } from "@/lib/auth/client";
+import { normalizeUsername } from "@/lib/auth/username";
 
 export function SignUpForm() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [username, setUsername] = useState("");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,6 +35,7 @@ export function SignUpForm() {
     setError("");
     const { error } = await signUp.email({
       name: String(data.get("name")).trim(),
+      username: normalizeUsername(username),
       email,
       password: String(data.get("password")),
     });
@@ -53,9 +57,10 @@ export function SignUpForm() {
     <form onSubmit={onSubmit}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="name">Nombre</FieldLabel>
+          <FieldLabel htmlFor="name">Nombre y apellido</FieldLabel>
           <Input id="name" name="name" autoComplete="name" required />
         </Field>
+        <UsernameField value={username} onChange={setUsername} />
         <Field>
           <FieldLabel htmlFor="email">Correo</FieldLabel>
           <Input

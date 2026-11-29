@@ -13,6 +13,7 @@ import {
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { signOut } from "@/lib/auth/client";
+import { UsernameEditor } from "./username-editor";
 
 type MyProfile = components["schemas"]["MyProfile"];
 
@@ -65,6 +66,10 @@ export function Profile() {
           <CardDescription>{profile.email}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm">
+          <UsernameEditor
+            current={profile.username}
+            onChanged={(username) => setProfile({ ...profile, username })}
+          />
           <div className="flex justify-between gap-4">
             <span className="text-muted-foreground">Rol</span>
             <span>{ROLE_LABEL[profile.role]}</span>

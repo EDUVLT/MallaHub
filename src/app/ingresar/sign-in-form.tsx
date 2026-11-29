@@ -22,23 +22,32 @@ export function SignInForm() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const email = String(data.get("email")).trim().toLowerCase();
+    const login = String(data.get("login")).trim().toLowerCase();
+    const password = String(data.get("password"));
+    const byEmail = login.includes("@");
 
     setPending(true);
     setError("");
-    const { error } = await signIn.email({
-      email,
-      password: String(data.get("password")),
-    });
+    const { error } = byEmail
+      ? await signIn.email({ email: login, password })
+      : await signIn.username({ username: login, password });
 
     if (error) {
       // Cuenta creada pero sin confirmar: mandamos un código nuevo y llevamos a confirmarlo.
       if (error.code === "EMAIL_NOT_VERIFIED" || error.status === 403) {
+        // Con el nombre de usuario no sabemos el correo al que mandar el código.
+        if (!byEmail) {
+          setPending(false);
+          setError(
+            "Aún no confirmaste tu correo. Ingresa con tu correo para recibir el código.",
+          );
+          return;
+        }
         const sent = await authClient.emailOtp.sendVerificationOtp({
-          email,
+          email: login,
           type: "email-verification",
         });
-        router.push(verifyHref(email, Boolean(sent.error)));
+        router.push(verifyHref(login, Boolean(sent.error)));
         return;
       }
       setPending(false);
@@ -53,12 +62,13 @@ export function SignInForm() {
     <form onSubmit={onSubmit}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="email">Correo</FieldLabel>
+          <FieldLabel htmlFor="login">Correo o nombre de usuario</FieldLabel>
           <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
+            id="login"
+            name="login"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             required
           />
         </Field>

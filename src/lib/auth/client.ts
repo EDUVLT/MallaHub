@@ -1,14 +1,15 @@
 "use client";
 
-import { emailOTPClient } from "better-auth/client/plugins";
+import { emailOTPClient, usernameClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
+import { USERNAME_HINT } from "./username";
 
 /**
  * Cliente de Better Auth. Llama a /api/auth/* del mismo dominio; next.config.ts reenvía
  * esas rutas al backend, así que las cookies de sesión son de primera parte.
  */
 export const authClient = createAuthClient({
-  plugins: [emailOTPClient()],
+  plugins: [emailOTPClient(), usernameClient()],
 });
 
 export const { useSession, signIn, signUp, signOut } = authClient;
@@ -34,6 +35,16 @@ export function authErrorMessage(
       return "Ya existe una cuenta con ese correo. Inicia sesión o recupera tu contraseña.";
     case "INVALID_EMAIL_OR_PASSWORD":
       return "Correo o contraseña incorrectos.";
+    case "INVALID_USERNAME_OR_PASSWORD":
+      return "Usuario o contraseña incorrectos.";
+    case "USERNAME_REQUIRED":
+      return "Elige un nombre de usuario.";
+    case "USERNAME_IS_ALREADY_TAKEN":
+      return "Ese nombre de usuario ya está en uso. Prueba con otro.";
+    case "USERNAME_TOO_SHORT":
+    case "USERNAME_TOO_LONG":
+    case "INVALID_USERNAME":
+      return USERNAME_HINT;
     case "EMAIL_NOT_VERIFIED":
       return "Aún no confirmaste tu correo.";
     case "EMAIL_DELIVERY_FAILED":
