@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { FormError } from "@/components/auth/auth-card";
@@ -89,6 +90,23 @@ export function SignUpForm() {
         <Button type="submit" disabled={pending}>
           {pending ? "Creando cuenta…" : "Crear cuenta"}
         </Button>
+        <p className="text-center text-xs text-muted-foreground text-pretty">
+          Al crear tu cuenta aceptas los{" "}
+          <Link
+            href="/terminos"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            Términos de uso
+          </Link>{" "}
+          y la{" "}
+          <Link
+            href="/privacidad"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            Política de privacidad
+          </Link>
+          .
+        </p>
       </FieldGroup>
     </form>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Jost } from "next/font/google";
+import Link from "next/link";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -44,6 +45,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <BrandMark className="h-4" />
             Un proyecto de EDUVLT
           </span>
+          <nav
+            aria-label="Información"
+            className="flex flex-wrap justify-center gap-x-4 gap-y-1"
+          >
+            {[
+              ["/ayuda", "Ayuda"],
+              ["/terminos", "Términos de uso"],
+              ["/privacidad", "Privacidad"],
+            ].map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                className="inline-flex min-h-8 items-center underline underline-offset-4 hover:text-foreground"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
           <span>
             MallaHub es software libre (AGPL-3.0) ·{" "}
             <a

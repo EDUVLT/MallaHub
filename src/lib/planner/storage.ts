@@ -92,6 +92,19 @@ export const mirrorPlan = {
     remove(mirrorKey(curriculumId, userId)),
 };
 
+/** Borra las copias ligadas a una cuenta (al eliminarla). Los planes locales se quedan. */
+export function removeMirrorsOf(userId: string) {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key?.startsWith(PREFIX) && key.endsWith(`:u:${userId}`))
+        keys.push(key);
+    }
+    for (const key of keys) remove(key);
+  } catch {}
+}
+
 /** Planes que solo viven en este dispositivo (para el perfil). */
 export function listLocalPlans(): (LocalCopy & { curriculumId: string })[] {
   const out: (LocalCopy & { curriculumId: string })[] = [];

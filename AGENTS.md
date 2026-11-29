@@ -41,3 +41,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Cada curso: estado (`pending` | `in_progress` | `completed` | `failed`), período `AAAA-E` (E: 0 verano, 1 ciclo 1, 2 ciclo 2; se elige con año + etapa) y veces matriculado (2 = bica, 3 = trica). Un desaprobado vuelve a «Puedes llevar ahora» con la etiqueta de su próxima matrícula.
 - **Inferencia de prerrequisitos:** marcar un curso como completado o en curso completa toda su cadena de prerrequisitos (`inferPrerequisites` en `plan.ts`), con aviso y «Deshacer».
 - **Importar historial UTEC** (`src/lib/planner/import-utec.ts` + `import-history.tsx`, solo en mallas de UTEC): Excel de Sistema académico → Mi avance académico → Historial académico. Se lee en el navegador con `read-excel-file/universal` y **nunca se sube**; no se guardan notas. Columnas por nombre; manda el último intento de cada curso (nota ≥ 11 aprobado, `-` en curso, resto desaprobado); cursos fuera de la malla van a espacios de electivo. Vista previa antes de aplicar; lo importado manda sobre la inferencia.
+
+## Lanzamiento (Fase 6)
+
+- Páginas de texto en `/ayuda`, `/ayuda/moderacion`, `/terminos` y `/privacidad`, con `DocPage` (`src/components/doc-page.tsx`, índice automático) y la utilidad CSS `doc` (`globals.css`). Enlazadas en el footer; el registro muestra que crear la cuenta acepta términos y privacidad.
+- **Si cambia lo que se guarda o con quién se comparte** (nuevos datos, proveedores, analítica, plazos de backup), actualiza `/privacidad` y su fecha en el mismo cambio.
+- «Eliminar mi cuenta» en `/perfil` (`delete-account.tsx`): `authClient.deleteUser({ password })`, borra las copias locales ligadas a la cuenta (`removeMirrorsOf`) y vuelve a `/?cuenta=eliminada`.
+- El contacto público es `CONTACT_EMAIL` en `doc-page.tsx`.

@@ -14,6 +14,7 @@ import {
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { signOut } from "@/lib/auth/client";
+import { DeleteAccount } from "./delete-account";
 import { MyContributions } from "./my-contributions";
 import { MyPlans } from "./my-plans";
 import { UsernameEditor } from "./username-editor";
@@ -121,6 +122,8 @@ export function Profile() {
       <MyPlans />
 
       {(verification || profile.role !== "user") && <MyContributions />}
+
+      <DeleteAccount userId={profile.id} />
     </div>
   );
 }

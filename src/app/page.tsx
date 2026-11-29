@@ -1,10 +1,15 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { buttonVariants } from "@/components/ui/button";
+import { AccountDeletedNotice } from "./account-deleted-notice";
 
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 px-4 py-24">
+      <Suspense>
+        <AccountDeletedNotice />
+      </Suspense>
       <BrandMark className="h-12 self-start" />
       <p className="eyebrow">Conocimiento libre, futuro para todos</p>
       <h1 className="text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
