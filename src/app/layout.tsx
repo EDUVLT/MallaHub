@@ -36,7 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         {children}
         {/* AGPL-3.0 §13: los usuarios del servicio deben poder obtener el código fuente. */}
-        <footer className="flex flex-col items-center gap-2 border-t px-4 py-6 text-center text-sm text-muted-foreground">
+        <footer
+          style={{ viewTransitionName: "site-footer" }}
+          className="flex flex-col items-center gap-2 border-t px-4 py-6 text-center text-sm text-muted-foreground"
+        >
           <span className="inline-flex items-center gap-2 font-heading tracking-[0.2em] uppercase text-foreground">
             <BrandMark className="h-4" />
             Un proyecto de EDUVLT

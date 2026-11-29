@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { OriginBadge } from "@/components/brand/curriculum-badges";
+import { LoadingSwap } from "@/components/motion/transitions";
 import {
   Card,
   CardContent,
@@ -24,9 +24,9 @@ export default function UniversitiesPage() {
           Elige una carrera para ver su malla, ciclo por ciclo.
         </p>
       </div>
-      <Suspense fallback={<p className="text-muted-foreground">Cargando…</p>}>
+      <LoadingSwap>
         <UniversityList />
-      </Suspense>
+      </LoadingSwap>
     </main>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { LoadingSwap } from "@/components/motion/transitions";
 import { curriculumHref, KIND_LABEL } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
 
@@ -9,9 +9,9 @@ export const metadata = { title: "Curso · MallaHub" };
 export default function CoursePage({ params }: PageProps<"/cursos/[id]">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-12">
-      <Suspense fallback={<p className="text-muted-foreground">Cargando…</p>}>
+      <LoadingSwap>
         <Course params={params} />
-      </Suspense>
+      </LoadingSwap>
     </main>
   );
 }

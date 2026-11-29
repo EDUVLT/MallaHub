@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { OriginBadge } from "@/components/brand/curriculum-badges";
+import { LoadingSwap } from "@/components/motion/transitions";
 import { serverApi } from "@/lib/api/server";
 import { CurriculumGrid } from "./curriculum-grid";
 
@@ -15,9 +15,9 @@ export async function generateMetadata({ params }: Params) {
 export default function CurriculumPage({ params }: Params) {
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-10">
-      <Suspense fallback={<p className="text-muted-foreground">Cargando…</p>}>
+      <LoadingSwap>
         <Curriculum params={params} />
-      </Suspense>
+      </LoadingSwap>
     </main>
   );
 }

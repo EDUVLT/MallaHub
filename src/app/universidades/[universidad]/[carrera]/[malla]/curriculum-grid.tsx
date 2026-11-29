@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
 import {
   byTerm,
   type CurriculumEntry,
@@ -93,7 +94,7 @@ export function CurriculumGrid({ curriculum }: { curriculum: CurriculumView }) {
                   fill="none"
                   markerEnd={`url(#flecha-${role ?? "base"})`}
                   className={cn(
-                    "transition-opacity",
+                    "transition-opacity motion-reduce:transition-none",
                     EDGE_STROKE[role ?? "base"],
                     role ? "stroke-2" : "stroke-[1.25]",
                     selected && !role && "opacity-10",
@@ -131,7 +132,13 @@ export function CurriculumGrid({ curriculum }: { curriculum: CurriculumView }) {
         </div>
       </div>
       {selected ? (
-        <Details entry={selected} byId={byId} curriculum={curriculum} />
+        <Details
+          key={selected.id}
+          entry={selected}
+          byId={byId}
+          curriculum={curriculum}
+          onClose={() => setSelectedId(null)}
+        />
       ) : (
         <p className="text-sm text-muted-foreground">
           Toca un curso para ver qué necesitas antes y qué desbloquea.
@@ -227,6 +234,13 @@ const NODE_STYLE: Record<Role, string> = {
   unlocks: "border-info bg-info/12",
 };
 
+/** El rol también se anuncia en texto: el color solo no basta para lectores de pantalla. */
+const ROLE_LABEL: Record<Exclude<Role, "selected">, string> = {
+  requires: "(prerrequisito directo del curso elegido)",
+  chain: "(parte de la cadena de prerrequisitos)",
+  unlocks: "(lo desbloquea el curso elegido)",
+};
+
 function CourseNode({
   ref,
   entry,
@@ -249,7 +263,7 @@ function CourseNode({
       aria-pressed={role === "selected"}
       title={entry.name}
       className={cn(
-        "flex min-h-18 flex-col justify-between gap-1 rounded-lg border bg-card p-2 text-left text-xs shadow-xs transition-[opacity,colors] hover:border-foreground/40",
+        "flex min-h-18 flex-col justify-between gap-1 rounded-lg border bg-card p-2 text-left text-xs shadow-xs outline-none transition-[opacity,colors] hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/60 motion-reduce:transition-none",
         entry.isSlot && "border-dashed bg-muted",
         role && NODE_STYLE[role],
         dimmed && "opacity-35",
@@ -262,6 +276,9 @@ function CourseNode({
       <span className="line-clamp-3 font-medium leading-snug">
         {entry.name}
       </span>
+      {role && role !== "selected" ? (
+        <span className="sr-only">{ROLE_LABEL[role]}</span>
+      ) : null}
       {entry.minCredits ? (
         <span className={cn("text-[0.7rem]", sub)}>
           Requiere {entry.minCredits} cr aprobados
@@ -297,11 +314,19 @@ function Details({
   entry,
   byId,
   curriculum,
+  onClose,
 }: {
   entry: CurriculumEntry;
   byId: Map<string, CurriculumEntry>;
   curriculum: CurriculumView;
+  onClose: () => void;
 }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const requires = entry.prerequisites
     .map((id) => byId.get(id))
     .filter((e): e is CurriculumEntry => !!e);
@@ -312,8 +337,19 @@ function Details({
   return (
     <section
       aria-live="polite"
-      className="flex flex-col gap-3 rounded-lg border p-4 text-sm"
+      aria-label={`Detalle de ${entry.name}`}
+      className={cn(
+        "flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm",
+        "animate-in fade-in duration-200 ease-out motion-reduce:animate-none md:slide-in-from-bottom-1",
+        // En móvil el grafo es largo y el detalle quedaría fuera de la pantalla: va como hoja
+        // inferior, por encima del contenido.
+        "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:max-h-[65dvh] max-md:overflow-y-auto max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.35)] max-md:slide-in-from-bottom-8 max-md:duration-300",
+      )}
     >
+      <span
+        aria-hidden="true"
+        className="mx-auto -mt-1 h-1 w-10 rounded-full bg-border md:hidden"
+      />
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-semibold">
           {entry.name}
@@ -361,14 +397,25 @@ function Details({
           )}
         </div>
       </div>
-      {entry.courseId && (
-        <Link
-          href={`/cursos/${entry.courseId}`}
-          className="self-start underline underline-offset-4"
+      <div className="flex items-center justify-between gap-3">
+        {entry.courseId ? (
+          <Link
+            href={`/cursos/${entry.courseId}`}
+            className="underline underline-offset-4"
+          >
+            Ver la ficha del curso
+          </Link>
+        ) : (
+          <span />
+        )}
+        <button
+          type="button"
+          onClick={onClose}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
-          Ver la ficha del curso
-        </Link>
-      )}
+          Cerrar
+        </button>
+      </div>
     </section>
   );
 }

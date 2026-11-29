@@ -230,5 +230,93 @@
   line-height: 1rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
+  text-wrap: balance;
   color: var(--muted-foreground);
+}
+
+/* ── Movimiento ────────────────────────────────────────────────────────────────────────
+   Lo que sale se va rápido para no competir; lo que entra llega con calma, desacelerando.
+   Todo se apaga con prefers-reduced-motion (al final del archivo). */
+:root {
+  --duration-exit: 150ms;
+  --duration-enter: 260ms;
+  --duration-move: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    translate: 0 var(--rise, 10px);
+  }
+}
+
+/* Navegación entre páginas (PageTransition). El root no se anima: solo el contenido. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page-exit) {
+  animation: var(--duration-exit) var(--ease-in) both fade reverse;
+}
+::view-transition-new(.page-enter) {
+  animation:
+    var(--duration-enter) var(--ease-out) var(--duration-exit) both fade,
+    var(--duration-move) var(--ease-out) both rise;
+}
+/* Encabezado y pie quedan fijos: son el ancla mientras cambia el contenido. */
+::view-transition-group(site-header),
+::view-transition-group(site-footer) {
+  animation: none;
+  z-index: 10;
+}
+
+/* Relevo de carga (LoadingSwap). */
+::view-transition-old(.slide-down) {
+  --rise: -8px;
+  animation:
+    var(--duration-exit) var(--ease-in) both fade reverse,
+    var(--duration-exit) var(--ease-in) both rise reverse;
+}
+::view-transition-new(.slide-up) {
+  animation:
+    var(--duration-enter) var(--ease-out) var(--duration-exit) both fade,
+    var(--duration-move) var(--ease-out) both rise;
+}
+
+/* Desplazamiento suave para anclas (#seccion), solo si el usuario no pide menos movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Aparición al hacer scroll, para contenido futuro: añade `reveal` a un bloque y entra
+   suave al asomarse en la pantalla. Usa animaciones ligadas al scroll (CSS puro, sin JS);
+   en navegadores sin soporte el bloque simplemente se ve. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation:
+        fade linear both,
+        rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+      --rise: 24px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    /* biome-ignore lint/complexity/noImportantStyles: (*) es menos específico que (.page-exit); sin esto no ganaría */
+    animation: none !important;
+  }
 }
