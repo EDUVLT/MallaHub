@@ -1,21 +1,35 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-4 px-4 py-24">
-      <p className="text-sm font-medium text-muted-foreground">EDUVLT</p>
-      <h1 className="text-4xl font-semibold tracking-tight">MallaHub</h1>
-      <p className="text-lg text-muted-foreground">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 px-4 py-24">
+      <BrandMark className="h-12 self-start" />
+      <p className="eyebrow">Conocimiento libre, futuro para todos</p>
+      <h1 className="text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
+        Tu carrera,{" "}
+        <mark className="highlight bg-transparent text-inherit">
+          ciclo por ciclo
+        </mark>
+        .
+      </h1>
+      <p className="max-w-2xl text-lg text-muted-foreground">
         Mallas curriculares, cursos y recursos académicos organizados por país,
-        universidad y carrera, mantenidos por la comunidad.
+        universidad y carrera. Abiertos para consultar y mantenidos por la
+        comunidad, con lo oficial y lo comunitario siempre bien distinguidos.
       </p>
-      <Link
-        href="/universidades"
-        className={buttonVariants({ className: "self-start" })}
-      >
-        Explorar mallas
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/universidades" className={buttonVariants({ size: "lg" })}>
+          Explorar mallas
+        </Link>
+        <Link
+          href="/registro"
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+        >
+          Crear cuenta
+        </Link>
+      </div>
     </main>
   );
 }

@@ -208,23 +208,23 @@ function edgeRole(
 
 const EDGE_STROKE = {
   base: "stroke-muted-foreground/35",
-  requires: "stroke-amber-500",
-  chain: "stroke-amber-400/70",
-  unlocks: "stroke-sky-500",
+  requires: "stroke-highlight",
+  chain: "stroke-highlight/55",
+  unlocks: "stroke-info",
 } as const;
 
 const EDGE_FILL = {
   base: "fill-muted-foreground/50",
-  requires: "fill-amber-500",
-  chain: "fill-amber-400",
-  unlocks: "fill-sky-500",
+  requires: "fill-highlight",
+  chain: "fill-highlight/55",
+  unlocks: "fill-info",
 } as const;
 
 const NODE_STYLE: Record<Role, string> = {
   selected: "border-primary bg-primary text-primary-foreground",
-  requires: "border-amber-500 bg-amber-100 dark:bg-amber-950",
-  chain: "border-amber-300 bg-amber-50 dark:bg-amber-950/60",
-  unlocks: "border-sky-500 bg-sky-100 dark:bg-sky-950",
+  requires: "border-highlight bg-highlight-soft",
+  chain: "border-highlight/50 bg-highlight-soft/50",
+  unlocks: "border-info bg-info/12",
 };
 
 function CourseNode({
@@ -250,7 +250,7 @@ function CourseNode({
       title={entry.name}
       className={cn(
         "flex min-h-18 flex-col justify-between gap-1 rounded-lg border bg-card p-2 text-left text-xs shadow-xs transition-[opacity,colors] hover:border-foreground/40",
-        entry.isSlot && "border-dashed bg-muted/40",
+        entry.isSlot && "border-dashed bg-muted",
         role && NODE_STYLE[role],
         dimmed && "opacity-35",
       )}
@@ -273,9 +273,9 @@ function CourseNode({
 
 function Legend() {
   const items: [string, string][] = [
-    ["bg-amber-500", "Prerrequisito directo"],
-    ["bg-amber-300", "Cadena anterior"],
-    ["bg-sky-500", "Lo desbloquea"],
+    ["bg-highlight", "Prerrequisito directo"],
+    ["bg-highlight/55", "Cadena anterior"],
+    ["bg-info", "Lo desbloquea"],
   ];
   return (
     <ul className="flex flex-wrap gap-4 text-xs text-muted-foreground">

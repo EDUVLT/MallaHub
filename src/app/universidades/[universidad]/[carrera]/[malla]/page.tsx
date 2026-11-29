@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ORIGIN_LABEL } from "@/lib/api/academic";
+import { OriginBadge } from "@/components/brand/curriculum-badges";
 import { serverApi } from "@/lib/api/server";
 import { CurriculumGrid } from "./curriculum-grid";
 
@@ -46,7 +46,7 @@ async function Curriculum({ params }: Pick<Params, "params">) {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <nav className="text-sm text-muted-foreground">
+        <nav className="eyebrow">
           <Link href="/universidades" className="hover:text-foreground">
             Universidades
           </Link>{" "}
@@ -62,9 +62,7 @@ async function Curriculum({ params }: Pick<Params, "params">) {
           {data.totalCredits > 0 ? ` · ${data.totalCredits} créditos` : ""}
         </p>
         <p className="text-sm">
-          <span className="rounded-md border px-2 py-0.5">
-            Malla {ORIGIN_LABEL[data.origin].toLowerCase()}
-          </span>{" "}
+          <OriginBadge origin={data.origin} />{" "}
           {data.origin === "official" && data.sourceUrl ? (
             <a
               href={data.sourceUrl}

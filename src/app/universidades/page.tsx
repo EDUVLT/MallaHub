@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { OriginBadge } from "@/components/brand/curriculum-badges";
 import {
   Card,
   CardContent,
@@ -8,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { curriculumHref, ORIGIN_LABEL } from "@/lib/api/academic";
+import { curriculumHref } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
 
 export const metadata: Metadata = { title: "Universidades · MallaHub" };
@@ -16,7 +17,8 @@ export const metadata: Metadata = { title: "Universidades · MallaHub" };
 export default function UniversitiesPage() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-12">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
+        <p className="eyebrow">Explorar mallas</p>
         <h1 className="text-2xl font-semibold tracking-tight">Universidades</h1>
         <p className="text-muted-foreground">
           Elige una carrera para ver su malla, ciclo por ciclo.
@@ -60,18 +62,19 @@ async function UniversityList() {
             {u.programs.map((p) => (
               <div key={p.id} className="flex flex-col gap-1">
                 <span className="font-medium">{p.name}</span>
-                <ul className="flex flex-wrap gap-2 text-sm">
+                <ul className="flex flex-col gap-1.5 text-sm">
                   {p.curricula.map((c) => (
-                    <li key={c.id}>
+                    <li
+                      key={c.id}
+                      className="flex flex-wrap items-center gap-2"
+                    >
                       <Link
                         href={curriculumHref(u.slug, p.slug, c.slug)}
                         className="underline underline-offset-4 hover:text-foreground"
                       >
                         {c.name}
                       </Link>{" "}
-                      <span className="text-muted-foreground">
-                        ({ORIGIN_LABEL[c.origin].toLowerCase()})
-                      </span>
+                      <OriginBadge origin={c.origin} />
                     </li>
                   ))}
                 </ul>

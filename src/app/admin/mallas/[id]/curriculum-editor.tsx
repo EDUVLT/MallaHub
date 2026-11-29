@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
+import { OriginBadge, StatusBadge } from "@/components/brand/curriculum-badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -11,12 +12,9 @@ import {
   type CurriculumView,
   curriculumHref,
   KIND_LABEL,
-  ORIGIN_LABEL,
-  STATUS_LABEL,
 } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import { numberOrNull, selectClass, textOrNull } from "../../admin-gate";
-import { Badge } from "../../catalog";
 import { Labeled, QuickForm } from "../../quick-form";
 
 const FAILED = "No se pudo guardar. Inténtalo de nuevo.";
@@ -121,8 +119,8 @@ function Header({ curriculum, reload }: Props) {
         <h1 className="text-2xl font-semibold tracking-tight">
           {curriculum.name}
         </h1>
-        <Badge muted={!published}>{STATUS_LABEL[curriculum.status]}</Badge>
-        <Badge muted>{ORIGIN_LABEL[curriculum.origin]}</Badge>
+        <StatusBadge status={curriculum.status} />
+        <OriginBadge origin={curriculum.origin} />
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button

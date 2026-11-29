@@ -2,15 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { OriginBadge, StatusBadge } from "@/components/brand/curriculum-badges";
 import { Input } from "@/components/ui/input";
-import {
-  apiErrorMessage,
-  ORIGIN_LABEL,
-  STATUS_LABEL,
-  type UniversityList,
-} from "@/lib/api/academic";
+import { apiErrorMessage, type UniversityList } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
-import { cn } from "@/lib/utils";
 import { numberOrNull, selectClass, textOrNull } from "./admin-gate";
 import { Labeled, QuickForm } from "./quick-form";
 
@@ -69,10 +64,8 @@ export function Catalog() {
                     >
                       {c.name}
                     </Link>
-                    <Badge muted={c.status === "draft"}>
-                      {STATUS_LABEL[c.status]}
-                    </Badge>
-                    <Badge muted>{ORIGIN_LABEL[c.origin]}</Badge>
+                    <StatusBadge status={c.status} />
+                    <OriginBadge origin={c.origin} />
                   </li>
                 ))}
               </ul>
@@ -172,24 +165,5 @@ export function Catalog() {
         </QuickForm>
       </section>
     </div>
-  );
-}
-
-export function Badge({
-  children,
-  muted,
-}: {
-  children: React.ReactNode;
-  muted?: boolean;
-}) {
-  return (
-    <span
-      className={cn(
-        "rounded-md border px-1.5 py-0.5 text-xs",
-        muted ? "text-muted-foreground" : "border-primary/40",
-      )}
-    >
-      {children}
-    </span>
   );
 }

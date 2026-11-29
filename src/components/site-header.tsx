@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MallaHubLogo } from "@/components/brand/brand-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { useSession } from "@/lib/auth/client";
 
@@ -10,8 +11,8 @@ export function SiteHeader() {
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
-        <Link href="/" className="font-semibold tracking-tight">
-          MallaHub
+        <Link href="/" aria-label="MallaHub, inicio">
+          <MallaHubLogo />
         </Link>
         <nav className="flex items-center gap-2">
           <Link
