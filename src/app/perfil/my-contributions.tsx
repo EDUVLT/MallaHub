@@ -58,12 +58,13 @@ export function MyContributions() {
                       {r.course.name}
                     </Link>
                   </p>
-                  {r.status === "rejected" && r.reviewNote && (
-                    <p className="rounded-md border-l-2 border-destructive bg-destructive/5 px-2 py-1 text-xs">
-                      <span className="font-medium">Motivo: </span>
-                      {r.reviewNote}
-                    </p>
-                  )}
+                  {(r.status === "rejected" || r.status === "withdrawn") &&
+                    r.reviewNote && (
+                      <p className="rounded-md border-l-2 border-destructive bg-destructive/5 px-2 py-1 text-xs">
+                        <span className="font-medium">Motivo: </span>
+                        {r.reviewNote}
+                      </p>
+                    )}
                 </>
               }
             />

@@ -47,6 +47,7 @@ export const STATUS_LABEL: Record<ResourceStatus, string> = {
   pending: "En revisión",
   approved: "Publicado",
   rejected: "Rechazado",
+  withdrawn: "Retirado",
 };
 
 /** Formatos aceptados (el servidor vuelve a comprobarlo, también por contenido). */
@@ -59,6 +60,11 @@ export function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** PDF e imágenes tienen vista previa; el resto (Office, ZIP) solo se descarga. */
+export const isPreviewable = (contentType: string) =>
+  contentType === "application/pdf" ||
+  ["image/png", "image/jpeg", "image/webp"].includes(contentType);
 
 /** Descarga: la API redirige a un enlace firmado que vence en minutos. */
 export const downloadHref = (id: string) =>

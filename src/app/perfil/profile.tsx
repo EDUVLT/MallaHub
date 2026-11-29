@@ -106,10 +106,10 @@ export function Profile() {
         )}
         {(profile.role === "admin" || profile.role === "moderator") && (
           <Link
-            href="/admin/recursos"
+            href="/moderacion"
             className={buttonVariants({ variant: "outline" })}
           >
-            Revisar recursos
+            Moderación
           </Link>
         )}
         <Button variant="outline" onClick={onSignOut}>

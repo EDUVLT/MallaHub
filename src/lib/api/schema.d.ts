@@ -324,6 +324,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/resources/{id}/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ResourcesController_preview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ReportsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/moderation/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ModerationController_stats"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/moderation/resources": {
     parameters: {
       query?: never;
@@ -331,7 +379,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get: operations["ResourceModerationController_pending"];
+    get: operations["ModerationController_pending"];
     put?: never;
     post?: never;
     delete?: never;
@@ -349,7 +397,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations["ResourceModerationController_approve"];
+    post: operations["ModerationController_approve"];
     delete?: never;
     options?: never;
     head?: never;
@@ -365,7 +413,87 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations["ResourceModerationController_reject"];
+    post: operations["ModerationController_reject"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/moderation/resources/{id}/withdraw": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ModerationController_withdraw"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/moderation/resources/{id}/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ModerationController_restore"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/moderation/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ModerationController_reports"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/moderation/reports/{id}/resolve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ModerationController_resolveReport"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/moderation/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ModerationController_history"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -743,7 +871,7 @@ export interface components {
       /** Format: date-time */
       createdAt: string;
       /** @enum {string} */
-      status: "uploading" | "pending" | "approved" | "rejected";
+      status: "uploading" | "pending" | "approved" | "rejected" | "withdrawn";
       reviewNote: string | null;
       course: {
         id: string;
@@ -754,7 +882,7 @@ export interface components {
     SubmitResourceResult: {
       id: string;
       /** @enum {string} */
-      status: "uploading" | "pending" | "approved" | "rejected";
+      status: "uploading" | "pending" | "approved" | "rejected" | "withdrawn";
       upload: {
         url: string;
         /** @enum {string} */
@@ -768,7 +896,22 @@ export interface components {
     };
     ResourceStatusResult: {
       /** @enum {string} */
-      status: "uploading" | "pending" | "approved" | "rejected";
+      status: "uploading" | "pending" | "approved" | "rejected" | "withdrawn";
+    };
+    ResourcePreview: {
+      url: string;
+      contentType: string;
+    };
+    ReportCreated: {
+      id: string;
+    };
+    ModerationSummary: {
+      pendingResources: number;
+      openReports: number;
+      reviewed: number;
+      avgReviewHours: number | null;
+      resolvedReports: number;
+      avgResolutionHours: number | null;
     };
     ReviewQueue: {
       id: string;
@@ -827,6 +970,53 @@ export interface components {
         name: string;
         isVerifiedStudent: boolean;
       };
+    }[];
+    OpenReports: {
+      id: string;
+      target: {
+        /** @enum {string} */
+        type: "resource" | "course" | "curriculum";
+        id: string;
+        label: string;
+        path: string;
+      };
+      /** @enum {string} */
+      reason:
+        | "copyright"
+        | "personal_data"
+        | "wrong_info"
+        | "broken_file"
+        | "inappropriate"
+        | "other";
+      details: string;
+      reporter: string | null;
+      contactEmail: string | null;
+      openOnTarget: number;
+      /** Format: date-time */
+      createdAt: string;
+    }[];
+    ResolveReportResult: {
+      resolved: number;
+    };
+    ModerationHistory: {
+      id: string;
+      /** @enum {string} */
+      action:
+        | "resource.approved"
+        | "resource.rejected"
+        | "resource.withdrawn"
+        | "resource.restored"
+        | "report.resolved";
+      actor: string;
+      target: {
+        /** @enum {string} */
+        type: "resource" | "course" | "curriculum";
+        id: string;
+        label: string;
+      };
+      note: string | null;
+      /** Format: date-time */
+      at: string;
     }[];
   };
   responses: never;
@@ -1653,7 +1843,84 @@ export interface operations {
       };
     };
   };
-  ResourceModerationController_pending: {
+  ResourcesController_preview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResourcePreview"];
+        };
+      };
+    };
+  };
+  ReportsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          targetType: "resource" | "course" | "curriculum";
+          targetId: string;
+          /** @enum {string} */
+          reason:
+            | "copyright"
+            | "personal_data"
+            | "wrong_info"
+            | "broken_file"
+            | "inappropriate"
+            | "other";
+          details: string;
+          contactEmail?: string | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReportCreated"];
+        };
+      };
+    };
+  };
+  ModerationController_stats: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModerationSummary"];
+        };
+      };
+    };
+  };
+  ModerationController_pending: {
     parameters: {
       query?: never;
       header?: never;
@@ -1672,7 +1939,7 @@ export interface operations {
       };
     };
   };
-  ResourceModerationController_approve: {
+  ModerationController_approve: {
     parameters: {
       query?: never;
       header?: never;
@@ -1691,7 +1958,7 @@ export interface operations {
       };
     };
   };
-  ResourceModerationController_reject: {
+  ModerationController_reject: {
     parameters: {
       query?: never;
       header?: never;
@@ -1713,6 +1980,119 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  ModerationController_withdraw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          note: string;
+        };
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ModerationController_restore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ModerationController_reports: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OpenReports"];
+        };
+      };
+    };
+  };
+  ModerationController_resolveReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          outcome: "withdrawn" | "corrected" | "dismissed";
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResolveReportResult"];
+        };
+      };
+    };
+  };
+  ModerationController_history: {
+    parameters: {
+      query?: {
+        targetId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModerationHistory"];
+        };
       };
     };
   };

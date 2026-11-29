@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
   },
   // El navegador siempre llama a /api/* del mismo dominio y Next lo reenvía al backend.
   // Así las cookies de sesión son de primera parte aunque el front esté en *.vercel.app.
+  // La revisión de recursos pasó al panel de moderación (Fase 4).
+  async redirects() {
+    return [
+      {
+        source: "/admin/recursos",
+        destination: "/moderacion",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

@@ -80,7 +80,7 @@ export async function CourseResources({
       <ul className="flex flex-col gap-3">
         {shown.map((r) => (
           <li key={r.id} className="reveal">
-            <ResourceCard resource={r} />
+            <ResourceCard resource={r} reportable />
           </li>
         ))}
       </ul>

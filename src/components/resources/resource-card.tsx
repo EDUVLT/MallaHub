@@ -1,8 +1,10 @@
 import { Download, ExternalLink, FileText } from "lucide-react";
 import type { ReactNode } from "react";
+import { ReportButton } from "@/components/moderation/report-button";
 import {
   downloadHref,
   formatSize,
+  isPreviewable,
   KIND_LABEL,
   LICENSE_LABEL,
   type ResourceStatus,
@@ -10,6 +12,7 @@ import {
   STATUS_LABEL,
 } from "@/lib/api/resources";
 import { cn } from "@/lib/utils";
+import { ResourcePreview } from "./resource-preview";
 
 const badge = "inline-flex items-center rounded-md border px-2 py-0.5 text-xs";
 
@@ -42,6 +45,8 @@ export function ResourceStatusBadge({ status }: { status: ResourceStatus }) {
         status === "pending" && "border-dashed text-muted-foreground",
         status === "approved" && "border-success text-success",
         status === "rejected" && "border-destructive text-destructive",
+        status === "withdrawn" &&
+          "border-dashed border-destructive/60 text-muted-foreground",
       )}
     >
       {STATUS_LABEL[status]}
@@ -77,12 +82,15 @@ export function ResourceCard({
   meta,
   actions,
   headingLevel: Heading = "h3",
+  reportable = false,
 }: {
   resource: ResourceSummary;
   badges?: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
   headingLevel?: "h2" | "h3";
+  /** Muestra «Reportar» (solo en vistas públicas). */
+  reportable?: boolean;
 }) {
   const by = credit(r);
   const isLink = r.kind === "link";
@@ -132,12 +140,24 @@ export function ResourceCard({
               <span className="sr-only"> (se abre en otra pestaña)</span>
             </a>
           ) : r.file ? (
-            <a href={downloadHref(r.id)} className={actionClass}>
-              <Download aria-hidden className="size-4" />
-              Descargar
-              <span className="sr-only"> {r.title}</span>
-            </a>
+            <>
+              {isPreviewable(r.file.contentType) && (
+                <ResourcePreview
+                  id={r.id}
+                  title={r.title}
+                  className={actionClass}
+                />
+              )}
+              <a href={downloadHref(r.id)} className={actionClass}>
+                <Download aria-hidden className="size-4" />
+                Descargar
+                <span className="sr-only"> {r.title}</span>
+              </a>
+            </>
           ) : null)}
+        {reportable && (
+          <ReportButton targetType="resource" targetId={r.id} label={r.title} />
+        )}
       </div>
     </article>
   );

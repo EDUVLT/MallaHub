@@ -1,0 +1,193 @@
+"use client";
+
+import { Mail } from "lucide-react";
+import Link from "next/link";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { apiErrorMessage } from "@/lib/api/academic";
+import { api } from "@/lib/api/client";
+import {
+  formatDate,
+  type OpenReport,
+  OUTCOME_LABEL,
+  REASON_LABEL,
+  type ReportOutcome,
+  TARGET_LABEL,
+} from "@/lib/api/moderation";
+
+/** Reportes abiertos, los más antiguos primero. */
+export function ReportQueue({ onChange }: { onChange: () => void }) {
+  const [items, setItems] = useState<OpenReport[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(() => {
+    api.GET("/api/moderation/reports").then(({ data }) => {
+      if (data) setItems(data);
+      else setFailed(true);
+    });
+  }, []);
+  useEffect(load, [load]);
+
+  if (failed) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        No pudimos cargar los reportes.
+      </p>
+    );
+  }
+  if (!items) return <p className="text-sm text-muted-foreground">Cargando…</p>;
+  if (items.length === 0) {
+    return (
+      <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+        No hay reportes abiertos.
+      </p>
+    );
+  }
+
+  return (
+    <ul className="flex flex-col gap-4">
+      {items.map((r) => (
+        <li key={r.id}>
+          <ReportItem
+            report={r}
+            onDone={() => {
+              // Resolver uno cierra también los demás sobre lo mismo.
+              load();
+              onChange();
+            }}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ReportItem({
+  report: r,
+  onDone,
+}: {
+  report: OpenReport;
+  onDone: () => void;
+}) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const outcomes: ReportOutcome[] =
+    r.target.type === "resource"
+      ? ["withdrawn", "corrected", "dismissed"]
+      : ["corrected", "dismissed"];
+
+  async function resolve(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent)
+      .submitter as HTMLButtonElement | null;
+    const outcome = submitter?.value as ReportOutcome | undefined;
+    if (!outcome) return;
+    const note = String(new FormData(event.currentTarget).get("note")).trim();
+    if (outcome === "withdrawn" && note.length < 5) {
+      setError("Para retirar, explica el motivo (lo verá quien lo subió).");
+      return;
+    }
+    setPending(true);
+    setError("");
+    const { error } = await api.POST("/api/moderation/reports/{id}/resolve", {
+      params: { path: { id: r.id } },
+      body: { outcome, note: note || null },
+    });
+    setPending(false);
+    if (error) setError(apiErrorMessage(error, "No se pudo resolver."));
+    else onDone();
+  }
+
+  return (
+    <article className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="eyebrow text-[0.7rem]">
+          {TARGET_LABEL[r.target.type]}
+        </span>
+        <span className="inline-flex items-center rounded-md border border-highlight px-2 py-0.5 text-xs">
+          {REASON_LABEL[r.reason]}
+        </span>
+        {r.openOnTarget > 1 && (
+          <span className="text-xs text-muted-foreground">
+            {r.openOnTarget} reportes sobre esto
+          </span>
+        )}
+      </div>
+      <h2 className="font-medium text-base">
+        <Link href={r.target.path} className="underline underline-offset-4">
+          {r.target.label}
+        </Link>
+      </h2>
+      <blockquote className="rounded-md border-l-2 border-highlight bg-highlight-soft px-3 py-2 text-foreground">
+        {r.details}
+      </blockquote>
+      <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+        <span>
+          {r.reporter ? `Reportó ${r.reporter}` : "Reporte sin cuenta"} ·{" "}
+          {formatDate(r.createdAt)}
+        </span>
+        {r.contactEmail && (
+          <a
+            href={`mailto:${r.contactEmail}`}
+            className="inline-flex items-center gap-1 underline underline-offset-4"
+          >
+            <Mail aria-hidden className="size-3.5" />
+            {r.contactEmail}
+          </a>
+        )}
+      </p>
+
+      <form onSubmit={resolve} className="flex flex-col gap-2">
+        <label htmlFor={`note-${r.id}`} className="sr-only">
+          Nota de la resolución
+        </label>
+        <textarea
+          id={`note-${r.id}`}
+          name="note"
+          maxLength={1000}
+          rows={2}
+          placeholder={
+            r.target.type === "resource"
+              ? "Nota (obligatoria para retirar; la verá quien lo subió)"
+              : "Nota (opcional): qué se corrigió"
+          }
+          className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+        />
+        <div className="flex flex-wrap gap-2">
+          {outcomes.map((o) => (
+            <Button
+              key={o}
+              type="submit"
+              name="outcome"
+              value={o}
+              disabled={pending}
+              variant={
+                o === "withdrawn"
+                  ? "destructive"
+                  : o === "corrected"
+                    ? "default"
+                    : "outline"
+              }
+              className="min-h-11"
+            >
+              {OUTCOME_LABEL[o]}
+            </Button>
+          ))}
+          {r.target.type !== "resource" && (
+            <Link
+              href="/admin"
+              className="inline-flex min-h-11 items-center px-2 text-sm underline underline-offset-4"
+            >
+              Corregir en administración
+            </Link>
+          )}
+        </div>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+      </form>
+    </article>
+  );
+}

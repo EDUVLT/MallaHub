@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OriginBadge } from "@/components/brand/curriculum-badges";
+import { ReportButton } from "@/components/moderation/report-button";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { serverApi } from "@/lib/api/server";
 import { CurriculumGrid } from "./curriculum-grid";
@@ -83,6 +84,12 @@ async function Curriculum({ params }: Pick<Params, "params">) {
             {data.notes}
           </p>
         )}
+        <ReportButton
+          targetType="curriculum"
+          targetId={data.id}
+          label={`${data.program.name} · ${data.name}`}
+          className="-ml-2 self-start"
+        />
       </div>
       <CurriculumGrid curriculum={data} />
     </>

@@ -1,19 +1,24 @@
 "use client";
 
-import { Check, Eye, X } from "lucide-react";
+import { Check, Download, Eye, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import {
   actionClass,
   ResourceCard,
 } from "@/components/resources/resource-card";
+import { ResourcePreview } from "@/components/resources/resource-preview";
 import { Button } from "@/components/ui/button";
 import { apiErrorMessage } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
-import { downloadHref, type ReviewItem } from "@/lib/api/resources";
+import {
+  downloadHref,
+  isPreviewable,
+  type ReviewItem,
+} from "@/lib/api/resources";
 
 /** Cola de recursos pendientes, del más antiguo al más reciente. */
-export function ReviewQueue() {
+export function ReviewQueue({ onChange }: { onChange?: () => void }) {
   const [items, setItems] = useState<ReviewItem[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -51,9 +56,10 @@ export function ReviewQueue() {
           <li key={r.id}>
             <Reviewable
               item={r}
-              onDone={() =>
-                setItems((all) => all?.filter((x) => x.id !== r.id) ?? null)
-              }
+              onDone={() => {
+                setItems((all) => all?.filter((x) => x.id !== r.id) ?? null);
+                onChange?.();
+              }}
             />
           </li>
         ))}
@@ -140,15 +146,18 @@ function Reviewable({
         actions={
           <>
             {r.file ? (
-              <a
-                href={downloadHref(r.id)}
-                target="_blank"
-                rel="noopener"
-                className={actionClass}
-              >
-                <Eye aria-hidden className="size-4" />
-                Ver archivo
-              </a>
+              isPreviewable(r.file.contentType) ? (
+                <ResourcePreview
+                  id={r.id}
+                  title={r.title}
+                  className={actionClass}
+                />
+              ) : (
+                <a href={downloadHref(r.id)} className={actionClass}>
+                  <Download aria-hidden className="size-4" />
+                  Descargar
+                </a>
+              )
             ) : (
               r.url && (
                 <a

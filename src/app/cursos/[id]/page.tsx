@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ReportButton } from "@/components/moderation/report-button";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { curriculumHref, KIND_LABEL } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
@@ -46,6 +47,12 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
         {data.description && (
           <p className="text-muted-foreground">{data.description}</p>
         )}
+        <ReportButton
+          targetType="course"
+          targetId={data.id}
+          label={data.name}
+          className="-ml-2 self-start"
+        />
       </div>
 
       <section className="flex flex-col gap-3">
