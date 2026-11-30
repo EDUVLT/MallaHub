@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Jost } from "next/font/google";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { NOJALO_WEB } from "@/components/nojalo-tip";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -63,6 +64,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Link>
             ))}
           </nav>
+          <span>
+            También te puede servir:{" "}
+            <a
+              className="underline underline-offset-4 hover:text-foreground"
+              href={NOJALO_WEB}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Nojalo
+            </a>
+            , calculadora de notas ·{" "}
+            <a
+              className="underline underline-offset-4 hover:text-foreground"
+              href="https://horariosapp.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              UTEC Horarios
+            </a>
+          </span>
           <span>
             MallaHub es software libre (AGPL-3.0) ·{" "}
             <a

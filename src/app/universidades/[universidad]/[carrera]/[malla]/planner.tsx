@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 import { EnrollmentTip, hasEnrollmentTip } from "@/components/enrollment-tip";
+import { NojaloTip } from "@/components/nojalo-tip";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import type { CurriculumView } from "@/lib/api/academic";
@@ -525,6 +526,11 @@ function PlanOverview({
           Elige año y etapa (verano, ciclo 1 o ciclo 2) desde el detalle de cada
           curso.
         </p>
+        {stats.inProgress > 0 && (
+          <NojaloTip
+            hint={`Tienes ${stats.inProgress === 1 ? "1 curso" : `${stats.inProgress} cursos`} en curso: registra tus notas en Nojalo y mira cuánto te falta en el final.`}
+          />
+        )}
         {byPeriod.length === 0 ? (
           <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
             Aún no organizas cursos por período.
