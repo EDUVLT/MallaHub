@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportButton } from "@/components/moderation/report-button";
@@ -36,9 +37,31 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
     );
   }
 
+  // Se llega desde una malla con ?malla=<id>: volver a ella y mostrarla primero.
+  const from =
+    typeof query.malla === "string"
+      ? data.appearances.find((a) => a.curriculum.id === query.malla)
+      : undefined;
+  const appearances = from
+    ? [from, ...data.appearances.filter((a) => a !== from)]
+    : data.appearances;
+
   return (
     <>
       <div className="flex flex-col gap-1">
+        {from && (
+          <Link
+            href={curriculumHref(
+              data.university.slug,
+              from.program.slug,
+              from.curriculum.slug,
+            )}
+            className="tap -ml-1 mb-2 inline-flex items-center gap-1.5 self-start rounded-md px-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft aria-hidden className="size-4" />
+            {from.program.name} · {from.curriculum.name}
+          </Link>
+        )}
         <p className="text-sm text-muted-foreground">
           {data.university.shortName ?? data.university.name}
           {data.code ? ` · ${data.code}` : ""}
@@ -62,7 +85,7 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
             No aparece en ninguna malla publicada.
           </p>
         )}
-        {data.appearances.map((a) => (
+        {appearances.map((a) => (
           <div
             key={a.curriculum.id}
             className="flex flex-col gap-2 rounded-lg border p-4 text-sm"

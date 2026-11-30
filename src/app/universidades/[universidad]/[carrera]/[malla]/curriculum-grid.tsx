@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  BookOpen,
   Check,
   CheckCheck,
   CircleDot,
@@ -676,9 +677,10 @@ function Details({
       aria-label={`Detalle de ${entry.name}`}
       className={cn(
         "flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm",
-        "animate-in fade-in duration-200 ease-out motion-reduce:animate-none md:slide-in-from-bottom-1",
-        // En móvil el grafo es largo y el detalle quedaría fuera de la pantalla: va como hoja
-        // inferior, por encima del contenido.
+        "animate-in fade-in duration-200 ease-out motion-reduce:animate-none md:slide-in-from-bottom-2",
+        // El grafo es más alto que la pantalla: debajo de él, el detalle no se vería. En
+        // escritorio flota en la esquina; en móvil va como hoja inferior.
+        "md:fixed md:right-6 md:bottom-6 md:z-40 md:max-h-[calc(100dvh-7rem)] md:w-[26rem] md:overflow-y-auto md:shadow-[0_16px_40px_-12px_rgb(0_0_0/0.35)]",
         "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:max-h-[45dvh] max-md:overflow-y-auto max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.35)] max-md:slide-in-from-bottom-8 max-md:duration-300",
       )}
     >
@@ -686,23 +688,56 @@ function Details({
         aria-hidden="true"
         className="mx-auto -mt-1 h-1 w-10 rounded-full bg-border md:hidden"
       />
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-semibold">
-          {entry.name}
-          {entry.code && (
-            <span className="font-mono text-sm font-normal text-muted-foreground">
-              {" "}
-              · {entry.code}
-            </span>
-          )}
-        </h2>
-        <span className="text-muted-foreground">
-          Ciclo {entry.term}
-          {entry.credits != null ? ` · ${entry.credits} créditos` : ""}
-          {entry.kind === "elective" ? " · Electivo" : ""}
-        </span>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 className="text-base font-semibold text-pretty">
+            {entry.name}
+            {entry.code && (
+              <span className="font-mono text-sm font-normal text-muted-foreground">
+                {" "}
+                · {entry.code}
+              </span>
+            )}
+          </h2>
+          <span className="text-muted-foreground">
+            Ciclo {entry.term}
+            {entry.credits != null ? ` · ${entry.credits} créditos` : ""}
+            {entry.kind === "elective" ? " · Electivo" : ""}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar detalle"
+          className={buttonVariants({
+            variant: "ghost",
+            size: "icon-sm",
+            className: "-mt-1 -mr-1 shrink-0",
+          })}
+        >
+          <X aria-hidden />
+        </button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      {/* La ficha va arriba: en la hoja móvil, lo de abajo queda fuera de la vista. */}
+      {entry.courseId && (
+        <Link
+          href={`/cursos/${entry.courseId}?malla=${curriculum.id}`}
+          className={buttonVariants({
+            variant: "outline",
+            className: "h-auto justify-start gap-3 py-2 text-left",
+          })}
+        >
+          <BookOpen aria-hidden className="size-4 shrink-0" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span>Ficha del curso</span>
+            <span className="text-xs font-normal whitespace-normal text-muted-foreground">
+              Sílabo, apuntes, exámenes y enlaces que comparte la comunidad
+            </span>
+          </span>
+          <ArrowRight aria-hidden className="size-4 shrink-0" />
+        </Link>
+      )}
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1">
         <div>
           <h3 className="font-medium">Para llevarlo necesitas</h3>
           {requires.length === 0 && !entry.minCredits ? (
@@ -734,25 +769,6 @@ function Details({
         </div>
       </div>
       {plan && <PlanControls key={entry.id} entry={entry} plan={plan} />}
-      <div className="flex items-center justify-between gap-3">
-        {entry.courseId ? (
-          <Link
-            href={`/cursos/${entry.courseId}`}
-            className="underline underline-offset-4"
-          >
-            Ver la ficha del curso
-          </Link>
-        ) : (
-          <span />
-        )}
-        <button
-          type="button"
-          onClick={onClose}
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
-          Cerrar
-        </button>
-      </div>
     </section>
   );
 }
