@@ -291,14 +291,15 @@ export function CurriculumGrid({
         </div>
         {/* Hay más ciclos a la derecha: fundido y, en escritorio, un botón para llegar. */}
         {hidden && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex w-12 items-start justify-end bg-linear-to-l from-background to-transparent md:w-44">
+          <div className="pointer-events-none absolute inset-y-0 -right-4 flex w-16 items-start justify-end pr-4 bg-linear-to-l from-background to-transparent md:w-44">
             <button
               type="button"
               onClick={() => goToTerm(hidden.from)}
               className={buttonVariants({
                 variant: "outline",
                 size: "sm",
-                className: "pointer-events-auto shadow-sm max-md:hidden",
+                className:
+                  "pointer-events-auto bg-card! shadow-sm hover:bg-muted! max-md:hidden",
               })}
             >
               {hidden.from === hidden.to
