@@ -1,5 +1,6 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
@@ -48,10 +49,14 @@ export function DeleteAccount({ userId }: { userId: string }) {
   return (
     <section
       aria-labelledby="eliminar-cuenta"
-      className="flex flex-col gap-2 border-t pt-6"
+      className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-card p-4"
     >
-      <h2 id="eliminar-cuenta" className="font-semibold">
-        Eliminar mi cuenta
+      <h2
+        id="eliminar-cuenta"
+        className="flex items-center gap-2 font-semibold"
+      >
+        <TriangleAlert aria-hidden className="size-4 text-destructive" />
+        Zona de riesgo
       </h2>
       <p className="text-sm text-muted-foreground">
         Se borran tu cuenta, tu verificación de estudiante y tus planes

@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail } from "lucide-react";
+import { CircleCheck, Mail } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -39,9 +39,10 @@ export function ReportQueue({ onChange }: { onChange: () => void }) {
   if (!items) return <p className="text-sm text-muted-foreground">Cargando…</p>;
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-        No hay reportes abiertos.
-      </p>
+      <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <CircleCheck aria-hidden className="size-6 text-success" />
+        <p>No hay reportes abiertos.</p>
+      </div>
     );
   }
 
@@ -126,9 +127,6 @@ function ReportItem({
           {r.target.label}
         </Link>
       </h2>
-      <blockquote className="rounded-md border-l-2 border-highlight bg-highlight-soft px-3 py-2 text-foreground">
-        {r.details}
-      </blockquote>
       <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
         <span>
           {r.reporter ? `Reportó ${r.reporter}` : "Reporte sin cuenta"} ·{" "}
@@ -144,6 +142,9 @@ function ReportItem({
           </a>
         )}
       </p>
+      <blockquote className="rounded-md border-l-2 border-highlight bg-highlight-soft px-3 py-2 text-foreground">
+        {r.details}
+      </blockquote>
 
       <form onSubmit={resolve} className="flex flex-col gap-2">
         <label htmlFor={`note-${r.id}`} className="sr-only">
@@ -163,7 +164,7 @@ function ReportItem({
           }
           className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
         />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 sm:justify-end [&>*]:max-sm:flex-1">
           {outcomes.map((o) => (
             <Button
               key={o}

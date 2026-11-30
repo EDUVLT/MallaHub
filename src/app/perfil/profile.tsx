@@ -1,17 +1,10 @@
 "use client";
 
+import { BadgeCheck, Library, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useCallback, useEffect, useState } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Skeleton,
   SkeletonCard,
@@ -21,6 +14,7 @@ import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { signOut } from "@/lib/auth/client";
 import { ROLE_LABEL } from "@/lib/role-labels";
+import { cn } from "@/lib/utils";
 import { DeleteAccount } from "./delete-account";
 import { MyContributions } from "./my-contributions";
 import { MyPlans } from "./my-plans";
@@ -33,6 +27,23 @@ export function Profile() {
   const router = useRouter();
   const [profile, setProfile] = useState<MyProfile | null>(null);
   const [failed, setFailed] = useState(false);
+  const [counts, setCounts] = useState<{
+    plans?: number;
+    contributions?: number;
+    proposals?: number;
+  }>({});
+  const onPlans = useCallback(
+    (count: number) => setCounts((old) => ({ ...old, plans: count })),
+    [],
+  );
+  const onContributions = useCallback(
+    (count: number) => setCounts((old) => ({ ...old, contributions: count })),
+    [],
+  );
+  const onProposals = useCallback(
+    (count: number) => setCounts((old) => ({ ...old, proposals: count })),
+    [],
+  );
 
   useEffect(() => {
     api.GET("/api/me").then(({ data, response }) => {
@@ -60,32 +71,26 @@ export function Profile() {
   }
   if (!profile) {
     return (
-      <SkeletonRegion label="Cargando tu perfil" className="gap-4">
-        <SkeletonCard className="flex flex-col gap-4 py-4">
-          <div className="space-y-2 px-4">
-            <Skeleton className="h-6 w-44" />
-            <Skeleton className="h-4 w-56" />
-          </div>
-          <div className="space-y-3 px-4">
-            <Skeleton className="h-5 w-full" />
-            <Skeleton className="h-5 w-4/5" />
-            <Skeleton className="h-10 w-full" />
-          </div>
-          <div className="flex justify-end border-t bg-muted/50 p-4">
-            <Skeleton className="h-9 w-28" />
-          </div>
+      <SkeletonRegion
+        label="Cargando tu perfil"
+        className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]"
+      >
+        <SkeletonCard className="flex h-96 flex-col gap-4 rounded-lg p-4">
+          <Skeleton className="size-16 rounded-full" />
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-4 w-52" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-11 w-full" />
         </SkeletonCard>
-        <div className="space-y-3">
-          <Skeleton className="h-5 w-24" />
-          <SkeletonCard className="h-16 rounded-lg" />
-        </div>
-        <div className="space-y-3">
-          <Skeleton className="h-5 w-28" />
-          <SkeletonCard className="h-28 rounded-lg" />
-        </div>
-        <div className="space-y-3">
-          <Skeleton className="h-5 w-40" />
-          <SkeletonCard className="h-24 rounded-lg" />
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-3 gap-2">
+            {["planes", "aportes", "propuestas"].map((key) => (
+              <SkeletonCard key={key} className="h-20 rounded-lg" />
+            ))}
+          </div>
+          {["planes", "aportes", "propuestas"].map((key) => (
+            <SkeletonCard key={key} className="h-40 rounded-lg" />
+          ))}
         </div>
       </SkeletonRegion>
     );
@@ -95,50 +100,43 @@ export function Profile() {
   const staff = profile.role !== "user";
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>{profile.name}</CardTitle>
-          <CardDescription>{profile.email}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 text-sm">
+    <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <aside className="flex flex-col gap-4 rounded-lg border bg-card p-5 lg:sticky lg:top-24">
+        <div
+          className="flex size-16 items-center justify-center rounded-full bg-muted font-heading text-xl font-semibold"
+          aria-hidden
+        >
+          {profile.name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part[0]?.toLocaleUpperCase())
+            .join("")}
+        </div>
+        <div>
+          <h2 className="text-xl font-semibold">{profile.name}</h2>
+          <p className="break-all text-sm text-muted-foreground">
+            {profile.email}
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 text-sm">
           <UsernameEditor
             current={profile.username}
             onChanged={(username) => setProfile({ ...profile, username })}
           />
-          {/* El rol solo importa a quien tiene uno distinto de «usuario». */}
-          {staff && (
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <span className="text-muted-foreground">Rol</span>
-              <span className="flex flex-wrap items-center justify-end gap-x-3">
-                {ROLE_LABEL[profile.role]}
-                {(profile.role === "moderator" || profile.role === "admin") && (
-                  <Link
-                    href="/moderacion"
-                    className="tap inline-flex items-center underline underline-offset-4"
-                  >
-                    Moderación
-                  </Link>
-                )}
-                {(profile.role === "admin" || profile.role === "editor") && (
-                  <Link
-                    href="/admin"
-                    className="tap inline-flex items-center underline underline-offset-4"
-                  >
-                    Catálogo
-                  </Link>
-                )}
+          <div className="flex flex-wrap gap-2">
+            {staff && (
+              <span className="rounded-full border bg-muted px-2.5 py-1 text-xs">
+                Rol: {ROLE_LABEL[profile.role]}
               </span>
-            </div>
-          )}
-          <div className="flex justify-between gap-4">
-            <span className="text-muted-foreground">Estudiante</span>
+            )}
             {verification ? (
-              <span className="text-right">
-                Verificado · {verification.institutionName}
+              <span className="inline-flex items-center gap-1 rounded-full border border-success bg-success/10 px-2.5 py-1 text-xs text-success">
+                <BadgeCheck aria-hidden className="size-4" />
+                Estudiante verificado · {verification.institutionName}
               </span>
             ) : (
-              <span className="text-right text-muted-foreground">
+              <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">
                 No verificado
               </span>
             )}
@@ -149,21 +147,65 @@ export function Profile() {
               institucional (por ahora, @utec.edu.pe).
             </p>
           )}
-        </CardContent>
-        <CardFooter className="justify-end">
-          <Button variant="outline" onClick={onSignOut}>
-            Cerrar sesión
-          </Button>
-        </CardFooter>
-      </Card>
-
-      <MyPlans />
-
-      {(verification || staff) && <MyContributions />}
-
-      <MyProposals />
-
-      <DeleteAccount userId={profile.id} />
+        </div>
+        {staff && (
+          <div className="flex flex-col gap-2 border-t pt-4">
+            {(profile.role === "moderator" || profile.role === "admin") && (
+              <Link
+                href="/moderacion"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "min-h-11 w-full",
+                )}
+              >
+                <ShieldCheck aria-hidden className="size-4" />
+                Moderación
+              </Link>
+            )}
+            {(profile.role === "editor" || profile.role === "admin") && (
+              <Link
+                href="/admin"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "min-h-11 w-full",
+                )}
+              >
+                <Library aria-hidden className="size-4" />
+                Catálogo
+              </Link>
+            )}
+          </div>
+        )}
+        <Button
+          variant="outline"
+          onClick={onSignOut}
+          className="mt-auto min-h-11 w-full"
+        >
+          Cerrar sesión
+        </Button>
+      </aside>
+      <div className="flex min-w-0 flex-col gap-4">
+        <dl className="grid grid-cols-3 gap-2">
+          {[
+            ["Planes", counts.plans],
+            ["Aportes", verification || staff ? counts.contributions : 0],
+            ["Propuestas", counts.proposals],
+          ].map(([label, count]) => (
+            <div key={label} className="rounded-lg border bg-card p-3">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="mt-1 text-xl font-semibold tabular-nums">
+                {count ?? "…"}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <MyPlans onCount={onPlans} />
+        {(verification || staff) && (
+          <MyContributions onCount={onContributions} />
+        )}
+        <MyProposals onCount={onProposals} />
+        <DeleteAccount userId={profile.id} />
+      </div>
     </div>
   );
 }

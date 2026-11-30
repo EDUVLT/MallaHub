@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { CircleCheck, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { apiErrorMessage } from "@/lib/api/academic";
@@ -49,9 +49,10 @@ export function History({ onChange }: { onChange: () => void }) {
   if (!items) return <p className="text-sm text-muted-foreground">Cargando…</p>;
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-        Todavía no hay decisiones registradas.
-      </p>
+      <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <CircleCheck aria-hidden className="size-6 text-success" />
+        <p>Todavía no hay decisiones registradas.</p>
+      </div>
     );
   }
 

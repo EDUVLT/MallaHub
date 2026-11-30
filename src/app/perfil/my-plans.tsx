@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudCheck, HardDrive } from "lucide-react";
+import { CloudCheck, HardDrive, Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -27,7 +27,7 @@ interface Row {
  * Planes de malla: los sincronizados con la cuenta y los que solo están en este
  * dispositivo (estos no los conoce el servidor; se leen del navegador).
  */
-export function MyPlans() {
+export function MyPlans({ onCount }: { onCount?: (count: number) => void }) {
   const [rows, setRows] = useState<Row[] | null>(null);
 
   useEffect(() => {
@@ -44,14 +44,22 @@ export function MyPlans() {
           total: null,
           synced: false,
         }));
-      setRows([...synced.map((p) => ({ ...p, synced: true })), ...local]);
+      const next = [...synced.map((p) => ({ ...p, synced: true })), ...local];
+      setRows(next);
+      onCount?.(next.length);
     });
-  }, []);
+  }, [onCount]);
 
   return (
-    <section aria-labelledby="mis-planes" className="flex flex-col gap-3">
-      <h2 id="mis-planes" className="font-semibold">
-        Mis planes
+    <section
+      aria-labelledby="mis-planes"
+      className="flex flex-col gap-3 rounded-lg border bg-card p-4"
+    >
+      <h2 id="mis-planes" className="flex justify-between font-semibold">
+        Mis planes{" "}
+        <span className="text-sm tabular-nums text-muted-foreground">
+          {rows?.length ?? "…"}
+        </span>
       </h2>
       {!rows && (
         <SkeletonRegion label="Cargando tus planes" className="gap-2">
@@ -66,17 +74,23 @@ export function MyPlans() {
         </SkeletonRegion>
       )}
       {rows?.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          Aún no marcas tu avance en ninguna malla. Abre la de tu carrera y toca
-          un curso para empezar.
-        </p>
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+          <MapIcon aria-hidden className="size-6" />
+          <p>Aún no marcas tu avance en ninguna malla.</p>
+          <Link
+            href="/universidades"
+            className="tap inline-flex items-center font-medium text-foreground underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Explorar mallas
+          </Link>
+        </div>
       )}
       <ul className="flex flex-col gap-2">
         {rows?.map((r) => (
           <li key={r.curriculumId}>
             <Link
               href={r.path}
-              className="flex flex-col gap-1 rounded-lg border bg-card p-3 text-sm transition-colors hover:bg-muted/60"
+              className="tap flex min-h-11 flex-col gap-1 rounded-lg border bg-card p-3 text-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <span className="font-medium">{r.label}</span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

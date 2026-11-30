@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Download, Eye, X } from "lucide-react";
+import { Check, CircleCheck, Download, Eye, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import {
@@ -40,9 +40,10 @@ export function ReviewQueue({ onChange }: { onChange?: () => void }) {
   if (!items) return <p className="text-sm text-muted-foreground">Cargando…</p>;
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-        No hay recursos pendientes. Todo al día.
-      </p>
+      <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <CircleCheck aria-hidden className="size-6 text-success" />
+        <p>No hay recursos pendientes. Todo al día.</p>
+      </div>
     );
   }
 
@@ -109,8 +110,9 @@ function Reviewable({
       <ResourceCard
         resource={r}
         headingLevel="h2"
+        actionsClassName="sm:justify-end max-sm:[&>*]:flex-1"
         meta={
-          <dl className="mt-1 grid gap-x-3 gap-y-1 text-xs sm:grid-cols-[auto_1fr]">
+          <dl className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs [&_dd:not(:last-child)]:after:ml-2 [&_dd:not(:last-child)]:after:text-muted-foreground [&_dd:not(:last-child)]:after:content-['·']">
             <dt className="text-muted-foreground">Curso</dt>
             <dd>
               <Link
@@ -176,7 +178,7 @@ function Reviewable({
               Aprobar
             </Button>
             <Button
-              variant="outline"
+              variant="destructive"
               onClick={() => setRejecting((v) => !v)}
               disabled={pending}
               aria-expanded={rejecting}

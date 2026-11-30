@@ -13,11 +13,13 @@ export function QuickForm({
   submitLabel,
   onSubmit,
   className,
+  onSuccess,
 }: {
   children: ReactNode;
   submitLabel: string;
   onSubmit: (data: FormData) => Promise<string | null>;
   className?: string;
+  onSuccess?: () => void;
 }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -30,7 +32,10 @@ export function QuickForm({
     const message = await onSubmit(new FormData(form));
     setPending(false);
     if (message) setError(message);
-    else form.reset();
+    else {
+      form.reset();
+      onSuccess?.();
+    }
   }
 
   return (

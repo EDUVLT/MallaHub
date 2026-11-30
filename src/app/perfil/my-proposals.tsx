@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPlus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -14,19 +15,29 @@ import {
 } from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 
-/** Cursos electivos que propuse y en qué quedaron. Oculto si nunca propuse uno. */
-export function MyProposals() {
+/** Cursos electivos que propuse y en qué quedaron. */
+export function MyProposals({
+  onCount,
+}: {
+  onCount?: (count: number) => void;
+}) {
   const [items, setItems] = useState<ElectiveProposal[] | null>(null);
 
   useEffect(() => {
     api.GET("/api/academic/elective-proposals/mine").then(({ data }) => {
-      if (data) setItems(data);
+      if (data) {
+        setItems(data);
+        onCount?.(data.length);
+      }
     });
-  }, []);
+  }, [onCount]);
 
   if (!items)
     return (
-      <SkeletonRegion label="Cargando tus propuestas" className="gap-3">
+      <SkeletonRegion
+        label="Cargando tus propuestas"
+        className="gap-3 rounded-lg border bg-card p-4"
+      >
         <Skeleton className="h-5 w-48" />
         <SkeletonCard className="flex flex-col gap-1 rounded-lg p-3">
           <div className="flex justify-between gap-2">
@@ -37,13 +48,29 @@ export function MyProposals() {
         </SkeletonCard>
       </SkeletonRegion>
     );
-  if (items.length === 0) return null;
-
   return (
-    <section aria-labelledby="mis-propuestas" className="flex flex-col gap-3">
-      <h2 id="mis-propuestas" className="font-semibold">
-        Mis propuestas de electivos
+    <section
+      aria-labelledby="mis-propuestas"
+      className="flex flex-col gap-3 rounded-lg border bg-card p-4"
+    >
+      <h2 id="mis-propuestas" className="flex justify-between font-semibold">
+        Mis propuestas{" "}
+        <span className="text-sm tabular-nums text-muted-foreground">
+          {items.length}
+        </span>
       </h2>
+      {items.length === 0 && (
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+          <ListPlus aria-hidden className="size-6" />
+          <p>Aún no has propuesto cursos electivos.</p>
+          <Link
+            href="/universidades"
+            className="tap inline-flex items-center font-medium text-foreground underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Explorar mallas
+          </Link>
+        </div>
+      )}
       <ul className="flex flex-col gap-3">
         {items.map((p) => (
           <li key={p.id} className="rounded-lg border bg-card p-3 text-sm">

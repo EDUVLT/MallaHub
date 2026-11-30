@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -15,21 +16,33 @@ import { api } from "@/lib/api/client";
 import type { MyResource } from "@/lib/api/resources";
 
 /** Recursos que aporté, con su estado de revisión y el motivo si se rechazaron. */
-export function MyContributions() {
+export function MyContributions({
+  onCount,
+}: {
+  onCount?: (count: number) => void;
+}) {
   const [items, setItems] = useState<MyResource[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     api.GET("/api/resources/mine").then(({ data }) => {
-      if (data) setItems(data);
-      else setFailed(true);
+      if (data) {
+        setItems(data);
+        onCount?.(data.length);
+      } else setFailed(true);
     });
-  }, []);
+  }, [onCount]);
 
   return (
-    <section aria-labelledby="mis-aportes" className="flex flex-col gap-3">
-      <h2 id="mis-aportes" className="font-semibold">
-        Mis aportes
+    <section
+      aria-labelledby="mis-aportes"
+      className="flex flex-col gap-3 rounded-lg border bg-card p-4"
+    >
+      <h2 id="mis-aportes" className="flex justify-between font-semibold">
+        Mis aportes{" "}
+        <span className="text-sm tabular-nums text-muted-foreground">
+          {items?.length ?? "…"}
+        </span>
       </h2>
       {failed && (
         <p role="alert" className="text-sm text-destructive">
@@ -51,10 +64,16 @@ export function MyContributions() {
         </SkeletonRegion>
       )}
       {items?.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          Aún no has aportado recursos. Entra a un curso y usa «Aportar
-          recurso».
-        </p>
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+          <FileText aria-hidden className="size-6" />
+          <p>Aún no has aportado recursos.</p>
+          <Link
+            href="/universidades"
+            className="tap inline-flex items-center font-medium text-foreground underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Explorar cursos
+          </Link>
+        </div>
       )}
       <ul className="flex flex-col gap-3">
         {items?.map((r) => (

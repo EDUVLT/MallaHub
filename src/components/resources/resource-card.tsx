@@ -83,6 +83,7 @@ export function ResourceCard({
   badges,
   meta,
   actions,
+  actionsClassName,
   headingLevel: Heading = "h3",
   reportable = false,
 }: {
@@ -90,6 +91,7 @@ export function ResourceCard({
   badges?: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
+  actionsClassName?: string;
   headingLevel?: "h2" | "h3";
   /** Muestra «Reportar» (solo en vistas públicas). */
   reportable?: boolean;
@@ -129,7 +131,7 @@ export function ResourceCard({
           {badges}
         </div>
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
+      <div className={cn("flex shrink-0 flex-wrap gap-2", actionsClassName)}>
         {actions ??
           (link && r.url ? (
             <a

@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  CheckCheck,
+  ClipboardList,
+  Flag,
+  Inbox,
+  type LucideIcon,
+  Timer,
+} from "lucide-react";
 import { type KeyboardEvent, useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import { formatHours, type ModerationSummary } from "@/lib/api/moderation";
@@ -9,9 +17,9 @@ import { ReportQueue } from "./report-queue";
 import { ReviewQueue } from "./review-queue";
 
 const TABS = [
-  { id: "pendientes", label: "Pendientes" },
-  { id: "reportes", label: "Reportes" },
-  { id: "historial", label: "Historial" },
+  { id: "pendientes", label: "Pendientes", icon: Inbox },
+  { id: "reportes", label: "Reportes", icon: Flag },
+  { id: "historial", label: "Historial", icon: ClipboardList },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -50,18 +58,25 @@ export function ModerationPanel() {
   return (
     <div className="flex flex-col gap-6">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Aportes pendientes" value={summary?.pendingResources} />
         <Stat
+          icon={Inbox}
+          label="Aportes pendientes"
+          value={summary?.pendingResources}
+        />
+        <Stat
+          icon={Flag}
           label="Reportes abiertos"
           value={summary?.openReports}
           highlight={!!summary?.openReports}
         />
         <Stat
+          icon={Timer}
           label="Revisión promedio"
           value={summary && formatHours(summary.avgReviewHours)}
           hint={summary ? `${summary.reviewed} en 30 días` : undefined}
         />
         <Stat
+          icon={CheckCheck}
           label="Resolución de reportes"
           value={summary && formatHours(summary.avgResolutionHours)}
           hint={summary ? `${summary.resolvedReports} en 30 días` : undefined}
@@ -72,7 +87,7 @@ export function ModerationPanel() {
         role="tablist"
         aria-label="Secciones de moderación"
         onKeyDown={onKey}
-        className="flex gap-1 border-b"
+        className="flex gap-1 overflow-x-auto border-b [scrollbar-width:none]"
       >
         {TABS.map((t) => (
           <button
@@ -91,6 +106,7 @@ export function ModerationPanel() {
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
+            <t.icon aria-hidden className="size-4" />
             {t.label}
             {!!count[t.id] && (
               <span className="rounded-full bg-highlight-soft px-1.5 text-xs text-highlight-foreground tabular-nums">
@@ -116,11 +132,13 @@ export function ModerationPanel() {
 }
 
 function Stat({
+  icon: Icon,
   label,
   value,
   hint,
   highlight,
 }: {
+  icon: LucideIcon;
   label: string;
   value: number | string | undefined | null;
   hint?: string;
@@ -133,7 +151,10 @@ function Stat({
         highlight && "border-highlight",
       )}
     >
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Icon aria-hidden className="size-4" />
+        {label}
+      </dt>
       <dd className="font-semibold text-xl tabular-nums">{value ?? "…"}</dd>
       {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
     </div>

@@ -49,7 +49,8 @@ export function SiteHeader() {
               className={buttonVariants({
                 variant: "ghost",
                 size: "sm",
-                className: "tap hidden min-[450px]:inline-flex",
+                // `hidden` pierde contra el `inline-flex` del botón; la variante `max-*` sí gana.
+                className: "tap max-[449px]:hidden",
               })}
             >
               Catálogo
@@ -61,7 +62,7 @@ export function SiteHeader() {
               className={buttonVariants({
                 variant: "ghost",
                 size: "sm",
-                className: "tap hidden sm:inline-flex",
+                className: "tap max-sm:hidden",
               })}
             >
               Moderación
