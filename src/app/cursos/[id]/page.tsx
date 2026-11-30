@@ -5,6 +5,7 @@ import { ReportButton } from "@/components/moderation/report-button";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { curriculumHref, KIND_LABEL } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
+import { CourseDiscussions } from "./course-discussions";
 import { CourseResources } from "./course-resources";
 
 export const metadata = { title: "Curso · MallaHub" };
@@ -129,6 +130,8 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
         courseId={id}
         kind={typeof query.tipo === "string" ? query.tipo : undefined}
       />
+
+      <CourseDiscussions courseId={id} />
     </>
   );
 }

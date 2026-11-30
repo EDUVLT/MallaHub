@@ -356,6 +356,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/discussions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["DiscussionsController_list"];
+    put?: never;
+    post: operations["DiscussionsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/discussions/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["DiscussionsController_show"];
+    put?: never;
+    post?: never;
+    delete: operations["DiscussionsController_deleteThread"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/discussions/{id}/replies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["DiscussionsController_answer"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/discussions/replies/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations["DiscussionsController_deleteReply"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/reports": {
     parameters: {
       query?: never;
@@ -954,6 +1018,53 @@ export interface components {
       url: string;
       contentType: string;
     };
+    ThreadList: {
+      id: string;
+      title: string;
+      excerpt: string;
+      author: {
+        name: string;
+        isStaff: boolean;
+      };
+      replyCount: number;
+      /** Format: date-time */
+      lastActivityAt: string;
+      /** Format: date-time */
+      createdAt: string;
+    }[];
+    CreatedPost: {
+      id: string;
+    };
+    ThreadView: {
+      id: string;
+      course: {
+        id: string;
+        code: string | null;
+        name: string;
+      };
+      title: string;
+      body: string;
+      author: {
+        name: string;
+        isStaff: boolean;
+      };
+      isMine: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      replies: {
+        id: string;
+        body: string | null;
+        /** @enum {string} */
+        status: "visible" | "deleted" | "removed";
+        author: {
+          name: string;
+          isStaff: boolean;
+        } | null;
+        isMine: boolean;
+        /** Format: date-time */
+        createdAt: string;
+      }[];
+    };
     ReportCreated: {
       id: string;
     };
@@ -1029,7 +1140,7 @@ export interface components {
       id: string;
       target: {
         /** @enum {string} */
-        type: "resource" | "course" | "curriculum";
+        type: "resource" | "course" | "curriculum" | "thread" | "reply";
         id: string;
         label: string;
         path: string;
@@ -1060,11 +1171,13 @@ export interface components {
         | "resource.rejected"
         | "resource.withdrawn"
         | "resource.restored"
+        | "thread.removed"
+        | "reply.removed"
         | "report.resolved";
       actor: string;
       target: {
         /** @enum {string} */
-        type: "resource" | "course" | "curriculum";
+        type: "resource" | "course" | "curriculum" | "thread" | "reply";
         id: string;
         label: string;
       };
@@ -2026,6 +2139,140 @@ export interface operations {
       };
     };
   };
+  DiscussionsController_list: {
+    parameters: {
+      query: {
+        courseId: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ThreadList"];
+        };
+      };
+    };
+  };
+  DiscussionsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          courseId: string;
+          title: string;
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedPost"];
+        };
+      };
+    };
+  };
+  DiscussionsController_show: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ThreadView"];
+        };
+      };
+    };
+  };
+  DiscussionsController_deleteThread: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  DiscussionsController_answer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedPost"];
+        };
+      };
+    };
+  };
+  DiscussionsController_deleteReply: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ReportsController_create: {
     parameters: {
       query?: never;
@@ -2037,7 +2284,7 @@ export interface operations {
       content: {
         "application/json": {
           /** @enum {string} */
-          targetType: "resource" | "course" | "curriculum";
+          targetType: "resource" | "course" | "curriculum" | "thread" | "reply";
           targetId: string;
           /** @enum {string} */
           reason:

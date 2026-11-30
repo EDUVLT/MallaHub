@@ -28,6 +28,8 @@ const TITLE: Record<ReportTarget, string> = {
   resource: "Reportar este recurso",
   course: "Reportar un error en este curso",
   curriculum: "Reportar un error en esta malla",
+  thread: "Reportar este tema",
+  reply: "Reportar esta respuesta",
 };
 
 /**

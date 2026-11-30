@@ -731,7 +731,7 @@ function Details({
           <span className="flex min-w-0 flex-1 flex-col">
             <span>Ficha del curso</span>
             <span className="text-xs font-normal whitespace-normal text-muted-foreground">
-              Sílabo, apuntes, exámenes y enlaces que comparte la comunidad
+              Sílabo, apuntes, exámenes y debates de la comunidad
             </span>
           </span>
           <ArrowRight aria-hidden className="size-4 shrink-0" />

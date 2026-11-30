@@ -19,6 +19,14 @@ export const REASON_LABEL: Record<ReportReason, string> = {
   other: "Otro motivo",
 };
 
+const MESSAGE_REASONS: ReportReason[] = [
+  "inappropriate",
+  "personal_data",
+  "copyright",
+  "wrong_info",
+  "other",
+];
+
 /** Motivos según lo reportado (los de archivo solo aplican a recursos). */
 export const REASONS_FOR: Record<ReportTarget, ReportReason[]> = {
   resource: [
@@ -31,16 +39,23 @@ export const REASONS_FOR: Record<ReportTarget, ReportReason[]> = {
   ],
   course: ["wrong_info", "other"],
   curriculum: ["wrong_info", "other"],
+  thread: MESSAGE_REASONS,
+  reply: MESSAGE_REASONS,
 };
 
 export const TARGET_LABEL: Record<ReportTarget, string> = {
   resource: "Recurso",
   course: "Curso",
   curriculum: "Malla",
+  thread: "Tema de debate",
+  reply: "Respuesta",
 };
 
+/** Un tema o una respuesta de un debate. */
+export const isMessage = (t: ReportTarget) => t === "thread" || t === "reply";
+
 export const OUTCOME_LABEL: Record<ReportOutcome, string> = {
-  withdrawn: "Retirar recurso",
+  withdrawn: "Retirar",
   corrected: "Marcar como corregido",
   dismissed: "Descartar",
 };
@@ -50,6 +65,8 @@ export const ACTION_LABEL: Record<HistoryEntry["action"], string> = {
   "resource.rejected": "Rechazó",
   "resource.withdrawn": "Retiró",
   "resource.restored": "Restauró",
+  "thread.removed": "Retiró",
+  "reply.removed": "Retiró",
   "report.resolved": "Resolvió reportes de",
 };
 

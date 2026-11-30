@@ -8,6 +8,7 @@ import { apiErrorMessage } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import {
   formatDate,
+  isMessage,
   type OpenReport,
   OUTCOME_LABEL,
   REASON_LABEL,
@@ -71,10 +72,13 @@ function ReportItem({
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const message = isMessage(r.target.type);
   const outcomes: ReportOutcome[] =
     r.target.type === "resource"
       ? ["withdrawn", "corrected", "dismissed"]
-      : ["corrected", "dismissed"];
+      : message
+        ? ["withdrawn", "dismissed"]
+        : ["corrected", "dismissed"];
 
   async function resolve(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,7 +88,11 @@ function ReportItem({
     if (!outcome) return;
     const note = String(new FormData(event.currentTarget).get("note")).trim();
     if (outcome === "withdrawn" && note.length < 5) {
-      setError("Para retirar, explica el motivo (lo verá quien lo subió).");
+      setError(
+        message
+          ? "Para retirar, explica el motivo (queda en el historial)."
+          : "Para retirar, explica el motivo (lo verá quien lo subió).",
+      );
       return;
     }
     setPending(true);
@@ -149,7 +157,9 @@ function ReportItem({
           placeholder={
             r.target.type === "resource"
               ? "Nota (obligatoria para retirar; la verá quien lo subió)"
-              : "Nota (opcional): qué se corrigió"
+              : message
+                ? "Nota (obligatoria para retirar): por qué se retira"
+                : "Nota (opcional): qué se corrigió"
           }
           className="w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
         />
@@ -170,10 +180,12 @@ function ReportItem({
               }
               className="min-h-11"
             >
-              {OUTCOME_LABEL[o]}
+              {o === "withdrawn"
+                ? `${OUTCOME_LABEL[o]} ${message ? "mensaje" : "recurso"}`
+                : OUTCOME_LABEL[o]}
             </Button>
           ))}
-          {r.target.type !== "resource" && (
+          {(r.target.type === "course" || r.target.type === "curriculum") && (
             <Link
               href="/admin"
               className="inline-flex min-h-11 items-center px-2 text-sm underline underline-offset-4"
