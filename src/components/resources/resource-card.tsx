@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/resources";
 import { cn } from "@/lib/utils";
 import { ResourcePreview } from "./resource-preview";
+import { ResourceVoteControl } from "./resource-votes";
 
 const badge = "inline-flex items-center rounded-md border px-2 py-0.5 text-xs";
 
@@ -122,6 +123,7 @@ export function ResourceCard({
           <span>Subido por {r.uploadedBy}</span>
         </p>
         {meta}
+        {reportable && <ResourceVoteControl resource={r} />}
         <div className="flex flex-wrap gap-1.5 pt-0.5">
           <LicenseBadge license={r.license} />
           {badges}

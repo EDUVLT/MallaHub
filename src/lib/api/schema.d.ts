@@ -308,6 +308,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/resources/my-votes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ResourcesController_myVotes"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/resources/{id}/vote": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations["ResourcesController_vote"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/resources/{id}/complete": {
     parameters: {
       query?: never;
@@ -678,6 +710,7 @@ export interface components {
       username: string | null;
       /** Format: email */
       email: string;
+      emailVerified: boolean;
       /** @enum {string} */
       role: "user" | "moderator" | "admin";
       studentVerification: {
@@ -892,6 +925,8 @@ export interface components {
       description?: string | null;
     };
     ResourceList: {
+      likes: number;
+      dislikes: number;
       id: string;
       /** @enum {string} */
       kind:
@@ -940,6 +975,8 @@ export interface components {
       createdAt: string;
     }[];
     MyResourceList: {
+      likes: number;
+      dislikes: number;
       id: string;
       /** @enum {string} */
       kind:
@@ -995,6 +1032,21 @@ export interface components {
         name: string;
       };
     }[];
+    MyResourceVotesResult: {
+      votes: {
+        [key: string]: "up" | "down";
+      };
+    };
+    ResourceVoteBody: {
+      /** @enum {string} */
+      value: "up" | "down";
+    };
+    ResourceVoteResult: {
+      likes: number;
+      dislikes: number;
+      /** @enum {string|null} */
+      myVote: "up" | "down" | null;
+    };
     SubmitResourceResult: {
       id: string;
       /** @enum {string} */
@@ -1077,6 +1129,8 @@ export interface components {
       avgResolutionHours: number | null;
     };
     ReviewQueue: {
+      likes: number;
+      dislikes: number;
       id: string;
       /** @enum {string} */
       kind:
@@ -2073,6 +2127,64 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MyResourceList"];
+        };
+      };
+    };
+  };
+  ResourcesController_myVotes: {
+    parameters: {
+      query: {
+        courseId: string;
+        kind?:
+          | "syllabus"
+          | "notes"
+          | "slides"
+          | "exercises"
+          | "exam"
+          | "project"
+          | "bibliography"
+          | "video"
+          | "tool"
+          | "other";
+        period?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyResourceVotesResult"];
+        };
+      };
+    };
+  };
+  ResourcesController_vote: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResourceVoteBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResourceVoteResult"];
         };
       };
     };

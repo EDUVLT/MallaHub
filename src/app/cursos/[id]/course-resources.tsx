@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { ResourceCard } from "@/components/resources/resource-card";
+import { ResourceVotesProvider } from "@/components/resources/resource-votes";
 import { buttonVariants } from "@/components/ui/button";
 import { KIND_LABEL, KINDS, type ResourceKind } from "@/lib/api/resources";
 import { serverApi } from "@/lib/api/server";
@@ -77,13 +78,15 @@ export async function CourseResources({
             : "Todavía no hay recursos en este curso. ¿Tienes el sílabo o tus apuntes? Compártelos."}
         </div>
       )}
-      <ul className="flex flex-col gap-3">
-        {shown.map((r) => (
-          <li key={r.id} className="reveal">
-            <ResourceCard resource={r} reportable />
-          </li>
-        ))}
-      </ul>
+      <ResourceVotesProvider courseId={courseId}>
+        <ul className="flex flex-col gap-3">
+          {shown.map((r) => (
+            <li key={r.id} className="reveal">
+              <ResourceCard resource={r} reportable />
+            </li>
+          ))}
+        </ul>
+      </ResourceVotesProvider>
     </section>
   );
 }
