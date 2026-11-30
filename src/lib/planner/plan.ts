@@ -190,8 +190,23 @@ export interface PlanStats {
   totalCredits: number;
   /** Pendientes o desaprobados cuyos prerrequisitos (y créditos mínimos) ya están completados. */
   available: Set<string>;
+  /** Pendientes o desaprobados que aún no se pueden llevar, y por qué. */
+  blocked: Map<string, Blocked>;
   /** Períodos usados, en orden cronológico. */
   periods: string[];
+}
+
+/**
+ * Por qué un curso todavía no se puede llevar.
+ * - `next`: solo faltan prerrequisitos que se están llevando ahora (se podrá el próximo ciclo).
+ * - `locked`: falta algo que aún no se lleva (`missing`) o créditos aprobados (`creditsShort`).
+ */
+export interface Blocked {
+  kind: "next" | "locked";
+  /** Prerrequisitos directos sin aprobar ni en curso. */
+  missing: string[];
+  /** Créditos que faltan para el mínimo, contando los cursos en curso. */
+  creditsShort: number;
 }
 
 export function planStats(
@@ -203,20 +218,39 @@ export function planStats(
   let inProgress = 0;
   let failed = 0;
   let creditsDone = 0;
+  let creditsInProgress = 0;
   for (const e of curriculum.entries) {
     const s = statusOf(e.id);
     if (s === "completed") {
       completed++;
       creditsDone += e.credits ?? 0;
-    } else if (s === "in_progress") inProgress++;
-    else if (s === "failed") failed++;
+    } else if (s === "in_progress") {
+      inProgress++;
+      creditsInProgress += e.credits ?? 0;
+    } else if (s === "failed") failed++;
   }
   const available = new Set<string>();
+  const blocked = new Map<string, Blocked>();
   for (const e of curriculum.entries) {
     const s = statusOf(e.id);
     if (s !== "pending" && s !== "failed") continue;
-    const ready = e.prerequisites.every((p) => statusOf(p) === "completed");
-    if (ready && (e.minCredits ?? 0) <= creditsDone) available.add(e.id);
+    const missing = e.prerequisites.filter((p) => {
+      const ps = statusOf(p);
+      return ps !== "completed" && ps !== "in_progress";
+    });
+    const waiting = e.prerequisites.some((p) => statusOf(p) === "in_progress");
+    const minCredits = e.minCredits ?? 0;
+    if (!missing.length && !waiting && minCredits <= creditsDone) {
+      available.add(e.id);
+      continue;
+    }
+    const creditsShort = Math.max(
+      0,
+      minCredits - creditsDone - creditsInProgress,
+    );
+    // «Próximo ciclo»: todo lo que falta se está llevando ahora y alcanza en créditos.
+    const kind = !missing.length && !creditsShort ? "next" : "locked";
+    blocked.set(e.id, { kind, missing, creditsShort });
   }
   const periods = [
     ...new Set(
@@ -233,6 +267,7 @@ export function planStats(
     creditsDone,
     totalCredits: curriculum.totalCredits,
     available,
+    blocked,
     periods,
   };
 }

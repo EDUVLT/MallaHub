@@ -8,6 +8,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Diseño
+
+- Antes de tocar la interfaz, lee `DESIGN.md`: tokens, estados de curso (color + ícono + texto),
+  flechas del grafo, utilidad `tap` y tono. Nunca emojis: íconos de Lucide o SVG propios.
+
 ## Movimiento
 
 - Navegación entre páginas: `src/app/template.tsx` envuelve cada página en `PageTransition`

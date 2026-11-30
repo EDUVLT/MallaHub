@@ -14,6 +14,7 @@ import {
 } from "@/lib/planner/import-utec";
 import type { PlanEntries } from "@/lib/planner/plan";
 import { enrollmentLabel } from "@/lib/planner/plan";
+import { cn } from "@/lib/utils";
 
 /**
  * Importar el historial académico que UTEC exporta en Excel. Se lee en el navegador: el
@@ -22,9 +23,14 @@ import { enrollmentLabel } from "@/lib/planner/plan";
 export function ImportHistory({
   curriculum,
   onImport,
+  label = "Importar historial UTEC",
+  className,
 }: {
   curriculum: CurriculumView;
   onImport: (entries: PlanEntries) => void;
+  /** Texto del botón (en la píldora móvil es más corto). */
+  label?: string;
+  className?: string;
 }) {
   const inputId = useId();
   const [open, setOpen] = useState(false);
@@ -64,10 +70,10 @@ export function ImportHistory({
       <Button
         variant="outline"
         onClick={() => setOpen(true)}
-        className="min-h-11"
+        className={cn("min-h-11", className)}
       >
         <FileSpreadsheet aria-hidden />
-        Importar historial UTEC
+        {label}
       </Button>
       <Modal
         open={open}

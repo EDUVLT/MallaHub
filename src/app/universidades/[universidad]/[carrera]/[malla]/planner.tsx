@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChevronUp,
   CloudCheck,
   CloudOff,
   HardDrive,
@@ -9,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import type { CurriculumView } from "@/lib/api/academic";
@@ -62,6 +63,7 @@ export function CurriculumPlanner({
             ? {
                 entries: plan.entries,
                 available: stats.available,
+                blocked: stats.blocked,
                 periods: stats.periods,
                 setStatus: plan.setStatus,
                 setPeriod: plan.setPeriod,
@@ -85,6 +87,8 @@ export function CurriculumPlanner({
           onChoose={plan.resolve}
         />
       )}
+      {/* Espacio para que la píldora móvil no tape lo último de la página. */}
+      <div aria-hidden className="h-16 md:hidden" />
     </>
   );
 }
@@ -104,44 +108,100 @@ function PlanBar({
 }) {
   const [consent, setConsent] = useState(false);
   const [stopping, setStopping] = useState(false);
+  // Móvil: el panel vive en una hoja inferior que se abre desde la píldora.
+  const [sheet, setSheet] = useState(false);
+  const sheetId = useId();
   const pct = stats.total
     ? Math.round((stats.completed / stats.total) * 100)
     : 0;
+  const empty =
+    plan.ready && stats.completed + stats.inProgress + stats.failed === 0;
+
+  useEffect(() => {
+    if (!sheet) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheet(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheet]);
+
+  const progressbar = (className: string, track = "bg-muted") => (
+    <div
+      role="progressbar"
+      aria-label="Cursos completados"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+      aria-valuetext={`${pct} %`}
+      className={cn("overflow-hidden rounded-full", track, className)}
+    >
+      <div
+        className="h-full rounded-full bg-success transition-[width] duration-500 ease-out motion-reduce:transition-none"
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
 
   return (
-    <section
-      aria-labelledby="mi-avance"
-      className="flex flex-col gap-3 rounded-lg border bg-card p-4"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="flex flex-col gap-0.5">
-          <h2 id="mi-avance" className="font-semibold">
+    <>
+      {sheet && (
+        <button
+          type="button"
+          aria-label="Cerrar Mi avance"
+          onClick={() => setSheet(false)}
+          className="fixed inset-0 z-40 bg-black/30 md:hidden"
+        />
+      )}
+      <section
+        id={sheetId}
+        aria-labelledby="mi-avance"
+        className={cn(
+          // Escritorio: una sola fila.
+          "rounded-xl border bg-card md:flex md:flex-wrap md:items-center md:gap-x-5 md:gap-y-2 md:px-4 md:py-3",
+          sheet
+            ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-50 max-md:flex max-md:max-h-[80dvh] max-md:flex-col max-md:gap-4 max-md:overflow-y-auto max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:p-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.35)] max-md:animate-in max-md:slide-in-from-bottom-8 max-md:duration-300 motion-reduce:animate-none"
+            : "max-md:hidden",
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="mi-avance" className="font-heading font-medium">
             Mi avance
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {plan.ready ? (
-              <>
-                <span className="font-medium text-foreground tabular-nums">
-                  {stats.completed} de {stats.total}
-                </span>{" "}
-                cursos completados
-                {stats.inProgress > 0 && ` · ${stats.inProgress} en curso`}
-                {stats.failed > 0 &&
-                  ` · ${stats.failed} ${stats.failed === 1 ? "desaprobado" : "desaprobados"}`}
-                {stats.totalCredits > 0 &&
-                  ` · ${stats.creditsDone} de ${stats.totalCredits} créditos`}
-              </>
-            ) : (
-              "Cargando tu avance…"
-            )}
-          </p>
+          <button
+            type="button"
+            onClick={() => setSheet(false)}
+            aria-label="Cerrar Mi avance"
+            className="tap rounded-md p-1 text-muted-foreground hover:bg-muted md:hidden"
+          >
+            <X aria-hidden className="size-5" />
+          </button>
         </div>
+        <p className="text-sm text-muted-foreground">
+          {plan.ready ? (
+            <>
+              <span className="font-medium text-foreground tabular-nums">
+                {stats.completed} de {stats.total}
+              </span>{" "}
+              cursos
+              {stats.inProgress > 0 && ` · ${stats.inProgress} en curso`}
+              {stats.failed > 0 &&
+                ` · ${stats.failed} ${stats.failed === 1 ? "desaprobado" : "desaprobados"}`}
+              {stats.totalCredits > 0 &&
+                ` · ${stats.creditsDone} de ${stats.totalCredits} créditos`}
+            </>
+          ) : (
+            "Cargando tu avance…"
+          )}
+        </p>
+        {progressbar("h-2 md:min-w-32 md:flex-1")}
         {plan.ready && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {importable && (
               <ImportHistory
                 curriculum={curriculum}
-                onImport={plan.importEntries}
+                onImport={(entries) => {
+                  plan.importEntries(entries);
+                  setSheet(false);
+                }}
               />
             )}
             <SyncControls
@@ -151,59 +211,85 @@ function PlanBar({
             />
           </div>
         )}
-      </div>
+      </section>
 
-      <div
-        role="progressbar"
-        aria-label="Cursos completados"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        aria-valuetext={`${pct} %`}
-        className="h-2 overflow-hidden rounded-full bg-muted"
-      >
-        <div
-          className="h-full rounded-full bg-success transition-[width] duration-500 ease-out motion-reduce:transition-none"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-
-      {plan.undo && (
-        <output className="flex flex-wrap items-center justify-between gap-2 rounded-md border-l-2 border-success bg-success/10 px-3 py-2 text-sm">
-          <span className="min-w-0 text-pretty">{plan.undo}</span>
-          <span className="flex shrink-0 items-center gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={plan.undoLast}
-              className="min-h-9"
-            >
-              Deshacer
-            </Button>
-            <button
-              type="button"
-              onClick={plan.dismissUndo}
-              aria-label="Cerrar aviso"
-              className="rounded p-2 hover:bg-black/5"
-            >
-              <X aria-hidden className="size-4" />
-            </button>
-          </span>
-        </output>
+      {/* Avisos fuera del panel: en móvil flotan sobre la píldora y no se pierden. */}
+      {(plan.undo || plan.notice) && (
+        <div className="flex flex-col gap-2 max-md:fixed max-md:inset-x-3 max-md:bottom-21 max-md:z-30 max-md:[&>output]:shadow-lg">
+          {plan.undo && (
+            <output className="flex flex-wrap items-center justify-between gap-2 rounded-md border-l-2 border-success bg-card px-3 py-2 text-sm md:bg-success/10">
+              <span className="min-w-0 text-pretty">{plan.undo}</span>
+              <span className="flex shrink-0 items-center gap-1">
+                <Button variant="outline" size="sm" onClick={plan.undoLast}>
+                  Deshacer
+                </Button>
+                <button
+                  type="button"
+                  onClick={plan.dismissUndo}
+                  aria-label="Cerrar aviso"
+                  className="tap rounded p-2 hover:bg-black/5"
+                >
+                  <X aria-hidden className="size-4" />
+                </button>
+              </span>
+            </output>
+          )}
+          {plan.notice && (
+            <output className="flex items-start justify-between gap-2 rounded-md border-l-2 border-highlight bg-highlight-soft px-3 py-2 text-sm">
+              {plan.notice}
+              <button
+                type="button"
+                onClick={plan.dismissNotice}
+                aria-label="Cerrar aviso"
+                className="tap -m-1 shrink-0 rounded p-1 hover:bg-black/5"
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            </output>
+          )}
+        </div>
       )}
 
-      {plan.notice && (
-        <output className="flex items-start justify-between gap-2 rounded-md border-l-2 border-highlight bg-highlight-soft px-3 py-2 text-sm">
-          {plan.notice}
-          <button
-            type="button"
-            onClick={plan.dismissNotice}
-            aria-label="Cerrar aviso"
-            className="-m-1 shrink-0 rounded p-1 hover:bg-black/5"
-          >
-            <X aria-hidden className="size-4" />
-          </button>
-        </output>
+      {/* Píldora móvil: el avance siempre a mano sin tapar el grafo. */}
+      {plan.ready && !sheet && (
+        <div className="fixed inset-x-3 bottom-3 z-30 flex items-center gap-2 rounded-2xl bg-primary p-1.5 pl-4 text-sm text-primary-foreground shadow-lg shadow-foreground/25 md:hidden">
+          {empty && importable ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setSheet(true)}
+                aria-expanded={false}
+                aria-controls={sheetId}
+                className="min-h-11 flex-1 text-left"
+              >
+                Marca tu avance
+              </button>
+              <ImportHistory
+                curriculum={curriculum}
+                onImport={plan.importEntries}
+                label="Importar historial"
+                className="border-0 bg-background text-foreground"
+              />
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSheet(true)}
+              aria-expanded={false}
+              aria-controls={sheetId}
+              className="flex min-h-11 flex-1 items-center gap-3 pr-2 text-left"
+            >
+              <span className="flex-1">
+                Mi avance ·{" "}
+                <span className="font-semibold tabular-nums">
+                  {stats.completed} de {stats.total}
+                </span>
+              </span>
+              {progressbar("h-1.5 w-16", "bg-primary-foreground/25")}
+              <ChevronUp aria-hidden className="size-5" />
+            </button>
+          )}
+        </div>
       )}
 
       <Modal
@@ -274,7 +360,7 @@ function PlanBar({
           </Button>
         </div>
       </Modal>
-    </section>
+    </>
   );
 }
 

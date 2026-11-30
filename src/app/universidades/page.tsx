@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OriginBadge } from "@/components/brand/curriculum-badges";
+import { MissingCurriculum } from "@/components/missing-curriculum";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { SearchForm } from "@/components/search-form";
 import {
@@ -26,6 +27,7 @@ export default function UniversitiesPage() {
         </p>
       </div>
       <SearchForm />
+      <MissingCurriculum />
       <LoadingSwap>
         <UniversityList />
       </LoadingSwap>
@@ -72,7 +74,7 @@ async function UniversityList() {
                     >
                       <Link
                         href={curriculumHref(u.slug, p.slug, c.slug)}
-                        className="underline underline-offset-4 hover:text-foreground"
+                        className="tap inline-flex items-center underline underline-offset-4 hover:text-foreground"
                       >
                         {c.name}
                       </Link>{" "}

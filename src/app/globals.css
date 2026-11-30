@@ -223,6 +223,16 @@
   padding-inline: 0.1em;
 }
 
+/* Objetivo táctil: en pantallas táctiles todo lo que se toca mide al menos 44 × 44 px (el área
+   crece, el aspecto en escritorio no cambia). No toca `display` (no debe pisar `hidden`): en un
+   enlace en línea, acompañar con `inline-flex items-center`. */
+@utility tap {
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
 /* Antetítulo: Jost en mayúsculas con tracking amplio, como el lema del logo. */
 @utility eyebrow {
   font-family: var(--font-heading);

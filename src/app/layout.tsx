@@ -57,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link
                 key={href}
                 href={href}
-                className="inline-flex min-h-8 items-center underline underline-offset-4 hover:text-foreground"
+                className="tap inline-flex items-center underline underline-offset-4 hover:text-foreground"
               >
                 {label}
               </Link>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT_EMAIL, DocPage } from "@/components/doc-page";
+import { requestCurriculumHref } from "@/components/missing-curriculum";
 
 export const metadata: Metadata = {
   title: "Ayuda · MallaHub",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 
 const SECTIONS: [string, string][] = [
   ["explorar", "Explorar mallas y cursos"],
+  ["nueva-malla", "Si tu malla no está"],
   ["cuenta", "Tu cuenta"],
   ["recursos", "Descargar y aportar recursos"],
   ["reportar", "Reportar un problema"],
@@ -48,6 +50,30 @@ export default function HelpPage() {
         MallaHub no es un sitio oficial de ninguna universidad. Las mallas se
         transcriben de documentos públicos y pueden quedar desactualizadas: ante
         cualquier duda, manda lo que diga tu universidad.
+      </p>
+
+      <h2 id="nueva-malla">Si tu malla no está</h2>
+      <p>Hay dos caminos, según cuánto quieras involucrarte:</p>
+      <ul>
+        <li>
+          <strong>Pedirla.</strong>{" "}
+          <a href={requestCurriculumHref()}>Escríbenos</a> con la universidad,
+          la carrera y el año de la malla. Si tienes el enlace al documento
+          oficial, inclúyelo.
+        </li>
+        <li>
+          <strong>Ayudar a transcribirla.</strong> Abre un issue con la
+          plantilla{" "}
+          <a href="https://github.com/eduvlt/MallaHub-backend/issues/new?template=nueva-malla.yml">
+            Nueva malla
+          </a>{" "}
+          en GitHub. Desde ahí puedes hacer un fork y abrir un PR con el archivo
+          de la malla (en <code>data/curricula/</code> hay un ejemplo), o dejar
+          los cursos en el issue para que el equipo haga el PR.
+        </li>
+      </ul>
+      <p>
+        Solo se publica el plan de estudios: nunca notas ni datos personales.
       </p>
 
       <h2 id="cuenta">Tu cuenta</h2>

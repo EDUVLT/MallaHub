@@ -12,7 +12,10 @@ export default function SignInPage() {
       footer={
         <span>
           ¿No tienes cuenta?{" "}
-          <Link className="underline underline-offset-4" href="/registro">
+          <Link
+            className="tap inline-flex items-center underline underline-offset-4"
+            href="/registro"
+          >
             Regístrate
           </Link>
         </span>

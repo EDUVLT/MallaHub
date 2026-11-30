@@ -77,7 +77,7 @@ export function SignInForm() {
             <FieldLabel htmlFor="password">Contraseña</FieldLabel>
             <Link
               href="/recuperar"
-              className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+              className="tap inline-flex items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
             >
               ¿La olvidaste?
             </Link>

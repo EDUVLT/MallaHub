@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { OriginBadge } from "@/components/brand/curriculum-badges";
+import { MissingCurriculum } from "@/components/missing-curriculum";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { SearchForm } from "@/components/search-form";
 import { curriculumHref } from "@/lib/api/academic";
@@ -66,6 +67,7 @@ async function Results({
           ? `Sin resultados para «${q}» en mallas publicadas.`
           : `${total} resultado${total === 1 ? "" : "s"} para «${q}».`}
       </p>
+      {data.programs.length === 0 && <MissingCurriculum query={q} />}
 
       {data.courses.length > 0 && (
         <Group title="Cursos">

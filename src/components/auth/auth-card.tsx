@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   Card,
@@ -6,7 +5,6 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 
 /** Marco común de las páginas de cuenta: título, descripción, formulario y pie. */
@@ -24,15 +22,12 @@ export function AuthCard({
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-12">
       <div className="flex w-full max-w-sm flex-col gap-6">
-        <Link
-          href="/"
-          className="text-center text-sm font-medium text-muted-foreground hover:text-foreground"
-        >
-          EDUVLT · MallaHub
-        </Link>
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">{title}</CardTitle>
+            {/* El título de la tarjeta es el h1 de la página (lectores de pantalla). */}
+            <h1 className="font-heading text-xl leading-snug font-medium">
+              {title}
+            </h1>
             {description && <CardDescription>{description}</CardDescription>}
           </CardHeader>
           <CardContent>{children}</CardContent>

@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -61,6 +62,7 @@ export function Profile() {
   }
 
   const verification = profile.studentVerification;
+  const staff = profile.role === "admin" || profile.role === "moderator";
 
   return (
     <div className="flex flex-col gap-4">
@@ -74,10 +76,29 @@ export function Profile() {
             current={profile.username}
             onChanged={(username) => setProfile({ ...profile, username })}
           />
-          <div className="flex justify-between gap-4">
-            <span className="text-muted-foreground">Rol</span>
-            <span>{ROLE_LABEL[profile.role]}</span>
-          </div>
+          {/* El rol solo importa a quien tiene uno distinto de «usuario». */}
+          {staff && (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <span className="text-muted-foreground">Rol</span>
+              <span className="flex flex-wrap items-center justify-end gap-x-3">
+                {ROLE_LABEL[profile.role]}
+                <Link
+                  href="/moderacion"
+                  className="tap inline-flex items-center underline underline-offset-4"
+                >
+                  Moderación
+                </Link>
+                {profile.role === "admin" && (
+                  <Link
+                    href="/admin"
+                    className="tap inline-flex items-center underline underline-offset-4"
+                  >
+                    Administrar mallas
+                  </Link>
+                )}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between gap-4">
             <span className="text-muted-foreground">Estudiante</span>
             {verification ? (
@@ -90,38 +111,23 @@ export function Profile() {
               </span>
             )}
           </div>
+          {!verification && (
+            <p className="text-muted-foreground">
+              Para aportar materiales necesitas una cuenta con correo
+              institucional (por ahora, @utec.edu.pe).
+            </p>
+          )}
         </CardContent>
+        <CardFooter className="justify-end">
+          <Button variant="outline" onClick={onSignOut}>
+            Cerrar sesión
+          </Button>
+        </CardFooter>
       </Card>
-
-      {!verification && (
-        <p className="text-sm text-muted-foreground">
-          Para aportar materiales necesitas una cuenta con correo institucional
-          (por ahora, @utec.edu.pe).
-        </p>
-      )}
-
-      <div className="flex flex-wrap gap-2">
-        {profile.role === "admin" && (
-          <Link href="/admin" className={buttonVariants()}>
-            Administrar mallas
-          </Link>
-        )}
-        {(profile.role === "admin" || profile.role === "moderator") && (
-          <Link
-            href="/moderacion"
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Moderación
-          </Link>
-        )}
-        <Button variant="outline" onClick={onSignOut}>
-          Cerrar sesión
-        </Button>
-      </div>
 
       <MyPlans />
 
-      {(verification || profile.role !== "user") && <MyContributions />}
+      {(verification || staff) && <MyContributions />}
 
       <DeleteAccount userId={profile.id} />
     </div>

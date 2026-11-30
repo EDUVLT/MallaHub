@@ -11,7 +11,10 @@ export default function ResetPasswordPage() {
       title="Recuperar contraseña"
       description="Te enviaremos un código a tu correo para crear una nueva contraseña."
       footer={
-        <Link className="underline underline-offset-4" href="/ingresar">
+        <Link
+          className="tap inline-flex items-center underline underline-offset-4"
+          href="/ingresar"
+        >
           Volver a iniciar sesión
         </Link>
       }

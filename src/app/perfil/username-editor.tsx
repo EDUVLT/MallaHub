@@ -46,6 +46,7 @@ export function UsernameEditor({
           <Button
             size="sm"
             variant="ghost"
+            className="tap"
             onClick={() => {
               setValue(current ?? "");
               setEditing(true);

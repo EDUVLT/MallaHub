@@ -15,20 +15,32 @@ export function SiteHeader() {
       className="border-b bg-background"
     >
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
-        <Link href="/" aria-label="MallaHub, inicio">
+        <Link
+          href="/"
+          aria-label="MallaHub, inicio"
+          className="tap inline-flex items-center"
+        >
           <MallaHubLogo />
         </Link>
         <nav className="flex items-center gap-1 sm:gap-2">
           <Link
             href="/universidades"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
+            className={buttonVariants({
+              variant: "ghost",
+              size: "sm",
+              className: "tap",
+            })}
           >
             Mallas
           </Link>
           {isPending ? null : session ? (
             <Link
               href="/perfil"
-              className={buttonVariants({ variant: "ghost", size: "sm" })}
+              className={buttonVariants({
+                variant: "ghost",
+                size: "sm",
+                className: "tap",
+              })}
             >
               {session.user.name}
             </Link>
@@ -36,7 +48,11 @@ export function SiteHeader() {
             <>
               <Link
                 href="/ingresar"
-                className={buttonVariants({ variant: "ghost", size: "sm" })}
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "sm",
+                  className: "tap",
+                })}
               >
                 Ingresar
               </Link>
@@ -44,7 +60,7 @@ export function SiteHeader() {
               <Link
                 href="/registro"
                 className={cn(
-                  buttonVariants({ size: "sm" }),
+                  buttonVariants({ size: "sm", className: "tap" }),
                   "hidden min-[400px]:inline-flex",
                 )}
               >

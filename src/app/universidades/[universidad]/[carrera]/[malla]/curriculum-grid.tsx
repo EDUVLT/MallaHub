@@ -1,6 +1,15 @@
 "use client";
 
-import { Check, CheckCheck, CircleDot, LoaderCircle, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  CheckCheck,
+  CircleDot,
+  Clock,
+  LoaderCircle,
+  Lock,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import {
   type ReactNode,
@@ -18,6 +27,7 @@ import {
   type CurriculumView,
 } from "@/lib/api/academic";
 import {
+  type Blocked,
   enrollmentLabel,
   makePeriod,
   type PlanEntries,
@@ -33,6 +43,8 @@ export interface GridPlan {
   entries: PlanEntries;
   /** Pendientes que ya se pueden llevar. */
   available: Set<string>;
+  /** Pendientes que aún no (próximo ciclo o bloqueados, con lo que falta). */
+  blocked: Map<string, Blocked>;
   periods: string[];
   setStatus: (entryId: string, status: PlanStatus) => void;
   setPeriod: (entryId: string, period: string | null) => void;
@@ -40,7 +52,11 @@ export interface GridPlan {
   completeTerm: (term: number) => void;
 }
 
-type Role = "selected" | "requires" | "chain" | "unlocks";
+/**
+ * Papel de un curso respecto del elegido: lo que requiere (directo y la cadena de antes) y lo
+ * que desbloquea (directo y la cadena de después).
+ */
+type Role = "selected" | "requires" | "chain" | "unlocks" | "after";
 type Box = { x: number; y: number; w: number; h: number };
 type Edge = { from: string; to: string };
 
@@ -68,132 +84,232 @@ export function CurriculumGrid({
       ),
     [curriculum.entries],
   );
+  /** Cursos que exigen a cada uno (lo que desbloquea). */
+  const unlocksOf = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const { from, to } of edges) {
+      map.set(from, [...(map.get(from) ?? []), to]);
+    }
+    return map;
+  }, [edges]);
   const columns = byTerm(curriculum.entries, curriculum.terms);
   const selected = selectedId ? byId.get(selectedId) : undefined;
 
   const roles = useMemo(() => {
     const map = new Map<string, Role>();
     if (!selected) return map;
-    const stack = [...selected.prerequisites];
-    while (stack.length) {
-      const id = stack.pop() as string;
-      if (map.has(id)) continue;
-      map.set(id, "chain");
-      stack.push(...(byId.get(id)?.prerequisites ?? []));
-    }
+    const walk = (
+      start: string[],
+      next: (id: string) => string[],
+      role: Role,
+    ) => {
+      const stack = [...start];
+      while (stack.length) {
+        const id = stack.pop() as string;
+        if (map.has(id)) continue;
+        map.set(id, role);
+        stack.push(...next(id));
+      }
+    };
+    walk(
+      selected.prerequisites,
+      (id) => byId.get(id)?.prerequisites ?? [],
+      "chain",
+    );
+    walk(
+      unlocksOf.get(selected.id) ?? [],
+      (id) => unlocksOf.get(id) ?? [],
+      "after",
+    );
     for (const id of selected.prerequisites) map.set(id, "requires");
-    for (const { from, to } of edges) {
-      if (from === selected.id) map.set(to, "unlocks");
-    }
+    for (const id of unlocksOf.get(selected.id) ?? []) map.set(id, "unlocks");
     map.set(selected.id, "selected");
     return map;
-  }, [selected, byId, edges]);
+  }, [selected, byId, unlocksOf]);
+
+  const label = (id: string) => {
+    const e = byId.get(id);
+    return e?.code ?? e?.name ?? "";
+  };
 
   const { containerRef, register, boxes, size } = useBoxes();
+  const { scrollerRef, hidden, goToTerm } = useHiddenTerms(containerRef);
+
+  const hint = !plan
+    ? "Toca un curso para ver qué necesitas antes y qué desbloquea."
+    : Object.keys(plan.entries).length === 0
+      ? "Toca un curso para ver su cadena y marcar tu avance."
+      : null;
 
   return (
     <div className="flex flex-col gap-4">
-      <Legend />
-      <div className="-mx-4 overflow-x-auto px-4 pb-2">
-        <div ref={containerRef} className="relative min-w-max">
-          <svg
-            aria-hidden="true"
-            width={size.w}
-            height={size.h}
-            className="pointer-events-none absolute inset-0"
-          >
-            <defs>
-              {(["base", "requires", "chain", "unlocks"] as const).map((k) => (
-                <marker
-                  key={k}
-                  id={`flecha-${k}`}
-                  viewBox="0 0 8 8"
-                  refX="7"
-                  refY="4"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto"
-                >
-                  <path d="M0,0 L8,4 L0,8 z" className={EDGE_FILL[k]} />
-                </marker>
-              ))}
-            </defs>
-            {edges.map((edge) => {
-              const a = boxes.get(edge.from);
-              const b = boxes.get(edge.to);
-              if (!a || !b) return null;
-              const role = edgeRole(edge, selected, roles);
-              return (
-                <path
-                  key={`${edge.from}-${edge.to}`}
-                  d={curve(a, b)}
-                  fill="none"
-                  markerEnd={`url(#flecha-${role ?? "base"})`}
-                  className={cn(
-                    "transition-opacity motion-reduce:transition-none",
-                    EDGE_STROKE[role ?? "base"],
-                    role ? "stroke-2" : "stroke-[1.25]",
-                    selected && !role && "opacity-10",
-                  )}
-                />
-              );
-            })}
-          </svg>
-
-          <div className="relative flex gap-14">
-            {columns.map((entries, i) => (
-              <section
-                key={`ciclo-${i + 1}`}
-                aria-label={`Ciclo ${i + 1}`}
-                className="flex w-40 flex-col gap-3"
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <nav
+          aria-label="Ir a ciclo"
+          className="flex items-center gap-1.5 overflow-x-auto text-sm max-md:-mx-4 max-md:px-4"
+        >
+          <span className="shrink-0 text-muted-foreground">Ir a ciclo</span>
+          {columns.map((entries, i) => {
+            const term = i + 1;
+            const complete =
+              !!plan &&
+              entries.length > 0 &&
+              entries.every((e) => plan.entries[e.id]?.status === "completed");
+            return (
+              <a
+                key={term}
+                href={`#ciclo-${term}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goToTerm(term);
+                }}
+                aria-label={`Ciclo ${term}${complete ? ", completo" : ""}`}
+                className="tap inline-flex h-8 min-w-8 shrink-0 pointer-coarse:min-w-11 items-center justify-center gap-0.5 rounded-full border bg-card px-2 tabular-nums transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <div className="flex items-center justify-center gap-1">
-                  <h2 className="text-center text-sm font-medium text-muted-foreground">
-                    Ciclo {i + 1}
-                  </h2>
-                  {plan && entries.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => plan.completeTerm(i + 1)}
-                      title={`Marcar todo el ciclo ${i + 1} como completado`}
-                      aria-label={`Marcar todo el ciclo ${i + 1} como completado`}
-                      disabled={entries.every(
-                        (e) => plan.entries[e.id]?.status === "completed",
-                      )}
-                      className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-30"
-                    >
-                      <CheckCheck aria-hidden className="size-4" />
-                    </button>
-                  )}
-                </div>
-                {entries.map((entry) => (
-                  <CourseNode
-                    key={entry.id}
-                    ref={register(entry.id)}
-                    entry={entry}
-                    role={roles.get(entry.id) ?? null}
-                    dimmed={!!selected && !roles.has(entry.id)}
-                    progress={
-                      plan
-                        ? {
-                            status: plan.entries[entry.id]?.status ?? "pending",
-                            period: plan.entries[entry.id]?.period ?? null,
-                            enrollment: plan.entries[entry.id]?.enrollment ?? 1,
-                            available: plan.available.has(entry.id),
-                          }
-                        : undefined
-                    }
-                    onSelect={() =>
-                      setSelectedId(entry.id === selectedId ? null : entry.id)
-                    }
-                  />
-                ))}
-              </section>
-            ))}
+                {term}
+                {complete && (
+                  <CheckCheck aria-hidden className="size-3.5 text-success" />
+                )}
+              </a>
+            );
+          })}
+        </nav>
+        <div className="flex flex-col gap-1 md:items-end">
+          {/* En móvil la hoja de detalle explica las relaciones en texto: la leyenda sobra. */}
+          <div className="max-md:hidden">
+            <Legend />
           </div>
+          {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
         </div>
       </div>
-      {selected ? (
+      <div className="relative">
+        <div
+          ref={scrollerRef}
+          className="-mx-4 overflow-x-auto px-4 pb-2 max-md:snap-x max-md:snap-proximity"
+        >
+          <div ref={containerRef} className="relative min-w-max">
+            <svg
+              aria-hidden="true"
+              width={size.w}
+              height={size.h}
+              className="pointer-events-none absolute inset-0"
+            >
+              <defs>
+                {(
+                  ["base", "requires", "chain", "unlocks", "after"] as const
+                ).map((k) => (
+                  <marker
+                    key={k}
+                    id={`flecha-${k}`}
+                    viewBox="0 0 8 8"
+                    refX="7"
+                    refY="4"
+                    markerWidth="6"
+                    markerHeight="6"
+                    orient="auto"
+                  >
+                    <path d="M0,0 L8,4 L0,8 z" className={EDGE_FILL[k]} />
+                  </marker>
+                ))}
+              </defs>
+              {edges.map((edge) => {
+                const a = boxes.get(edge.from);
+                const b = boxes.get(edge.to);
+                if (!a || !b) return null;
+                const role = edgeRole(edge, selected, roles);
+                return (
+                  <path
+                    key={`${edge.from}-${edge.to}`}
+                    d={curve(a, b)}
+                    fill="none"
+                    markerEnd={`url(#flecha-${role ?? "base"})`}
+                    className={cn(
+                      "transition-opacity motion-reduce:transition-none",
+                      EDGE_STROKE[role ?? "base"],
+                      role === "requires" || role === "unlocks"
+                        ? "stroke-[2.5]"
+                        : role
+                          ? "stroke-2"
+                          : "stroke-[1.5]",
+                      selected && !role && "opacity-15",
+                    )}
+                  />
+                );
+              })}
+            </svg>
+
+            <div className="relative flex gap-14">
+              {columns.map((entries, i) => (
+                <section
+                  key={`ciclo-${i + 1}`}
+                  id={`ciclo-${i + 1}`}
+                  aria-labelledby={`ciclo-${i + 1}-titulo`}
+                  className="flex w-40 scroll-ml-4 snap-start flex-col gap-3"
+                >
+                  <div className="flex items-center justify-center gap-1">
+                    <h2
+                      id={`ciclo-${i + 1}-titulo`}
+                      className="text-center text-sm font-medium text-muted-foreground"
+                    >
+                      Ciclo {i + 1}
+                    </h2>
+                    {plan && entries.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => plan.completeTerm(i + 1)}
+                        title={`Marcar todo el ciclo ${i + 1} como completado`}
+                        aria-label={`Marcar todo el ciclo ${i + 1} como completado`}
+                        disabled={entries.every(
+                          (e) => plan.entries[e.id]?.status === "completed",
+                        )}
+                        className="tap inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-30"
+                      >
+                        <CheckCheck aria-hidden className="size-4" />
+                      </button>
+                    )}
+                  </div>
+                  {entries.map((entry) => (
+                    <CourseNode
+                      key={entry.id}
+                      ref={register(entry.id)}
+                      entry={entry}
+                      role={roles.get(entry.id) ?? null}
+                      dimmed={!!selected && !roles.has(entry.id)}
+                      unlocks={unlocksOf.get(entry.id)?.length ?? 0}
+                      progress={
+                        plan ? progressOf(plan, entry.id, label) : undefined
+                      }
+                      onSelect={() =>
+                        setSelectedId(entry.id === selectedId ? null : entry.id)
+                      }
+                    />
+                  ))}
+                </section>
+              ))}
+            </div>
+          </div>
+        </div>
+        {/* Hay más ciclos a la derecha: fundido y, en escritorio, un botón para llegar. */}
+        {hidden && (
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex w-12 items-start justify-end bg-linear-to-l from-background to-transparent md:w-44">
+            <button
+              type="button"
+              onClick={() => goToTerm(hidden.from)}
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "pointer-events-auto shadow-sm max-md:hidden",
+              })}
+            >
+              {hidden.from === hidden.to
+                ? `Ciclo ${hidden.from}`
+                : `Ciclos ${hidden.from}–${hidden.to}`}
+              <ArrowRight aria-hidden />
+            </button>
+          </div>
+        )}
+      </div>
+      {selected && (
         <Details
           key={selected.id}
           entry={selected}
@@ -202,14 +318,60 @@ export function CurriculumGrid({
           plan={plan}
           onClose={() => setSelectedId(null)}
         />
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Toca un curso para ver qué necesitas antes y qué desbloquea
-          {plan ? ", y para marcar tu avance." : "."}
-        </p>
       )}
     </div>
   );
+}
+
+/**
+ * Ciclos que no caben a la derecha del área visible del grafo, y cómo llevar uno a la vista
+ * (solo en horizontal: la página no salta).
+ */
+function useHiddenTerms(containerRef: React.RefObject<HTMLDivElement | null>) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [hidden, setHidden] = useState<{ from: number; to: number } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const container = containerRef.current;
+    if (!scroller || !container) return;
+    const update = () => {
+      const sections = [
+        ...container.querySelectorAll<HTMLElement>("section[id^='ciclo-']"),
+      ];
+      const edge = scroller.scrollLeft + scroller.clientWidth;
+      const first = sections.findIndex(
+        (s) => s.offsetLeft + s.offsetWidth / 2 > edge,
+      );
+      setHidden(first < 0 ? null : { from: first + 1, to: sections.length });
+    };
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(scroller);
+    return () => {
+      scroller.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, [containerRef]);
+
+  const goToTerm = (term: number) => {
+    const section = containerRef.current?.querySelector<HTMLElement>(
+      `#ciclo-${term}`,
+    );
+    if (!section || !scrollerRef.current) return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    scrollerRef.current.scrollTo({
+      left: section.offsetLeft,
+      behavior: reduce ? "auto" : "smooth",
+    });
+  };
+
+  return { scrollerRef, hidden, goToTerm };
 }
 
 /** Posición de cada curso relativa al contenedor; se recalcula si cambia de tamaño. */
@@ -270,46 +432,123 @@ function edgeRole(
   if (!selected) return null;
   if (to === selected.id) return "requires";
   if (from === selected.id) return "unlocks";
+  const source = roles.get(from);
   const target = roles.get(to);
-  if ((target === "requires" || target === "chain") && roles.has(from)) {
-    return "chain";
+  if ((target === "requires" || target === "chain") && source) return "chain";
+  if ((source === "unlocks" || source === "after") && target === "after") {
+    return "after";
   }
   return null;
 }
 
+/*
+ * Un color, un significado (ver DESIGN.md): ámbar = lo que el curso elegido requiere,
+ * Tinta = lo que desbloquea. El azul queda solo para el estado «En curso».
+ */
 const EDGE_STROKE = {
-  base: "stroke-muted-foreground/35",
+  base: "stroke-foreground/40",
   requires: "stroke-highlight",
   chain: "stroke-highlight/55",
-  unlocks: "stroke-info",
+  unlocks: "stroke-foreground",
+  after: "stroke-foreground/55",
 } as const;
 
 const EDGE_FILL = {
-  base: "fill-muted-foreground/50",
+  base: "fill-foreground/45",
   requires: "fill-highlight",
   chain: "fill-highlight/55",
-  unlocks: "fill-info",
+  unlocks: "fill-foreground",
+  after: "fill-foreground/55",
 } as const;
 
 const NODE_STYLE: Record<Role, string> = {
-  selected: "border-primary bg-primary text-primary-foreground",
-  requires: "border-highlight bg-highlight-soft",
-  chain: "border-highlight/50 bg-highlight-soft/50",
-  unlocks: "border-info bg-info/12",
+  selected:
+    "border-primary bg-primary text-primary-foreground shadow-md shadow-foreground/20",
+  requires: "border-highlight ring-2 ring-highlight-soft",
+  chain: "border-highlight/50",
+  unlocks: "border-foreground border-[1.5px]",
+  after: "border-foreground/45",
 };
 
 /** El rol también se anuncia en texto: el color solo no basta para lectores de pantalla. */
 const ROLE_LABEL: Record<Exclude<Role, "selected">, string> = {
-  requires: "(prerrequisito directo del curso elegido)",
-  chain: "(parte de la cadena de prerrequisitos)",
-  unlocks: "(lo desbloquea el curso elegido)",
+  requires: "Prerrequisito directo del curso elegido.",
+  chain: "Parte de la cadena de prerrequisitos del curso elegido.",
+  unlocks: "Lo desbloquea el curso elegido.",
+  after: "Se desbloquea más adelante gracias al curso elegido.",
 };
+
+type Progress = {
+  status: PlanStatus;
+  period: string | null;
+  enrollment: number;
+  available: boolean;
+  /** Próximo ciclo o bloqueado, con los códigos de lo que falta. */
+  blocked?: Blocked & { missingLabels: string[] };
+};
+
+function progressOf(
+  plan: GridPlan,
+  id: string,
+  label: (id: string) => string,
+): Progress {
+  const blocked = plan.blocked.get(id);
+  return {
+    status: plan.entries[id]?.status ?? "pending",
+    period: plan.entries[id]?.period ?? null,
+    enrollment: plan.entries[id]?.enrollment ?? 1,
+    available: plan.available.has(id),
+    blocked: blocked && {
+      ...blocked,
+      missingLabels: blocked.missing.map(label),
+    },
+  };
+}
+
+/** Texto del estado, el mismo que se ve en la tarjeta. */
+function statusText(p: Progress): string | null {
+  if (p.status !== "pending" && p.status !== "failed") {
+    return STATUS_LABEL[p.status];
+  }
+  const failed = p.status === "failed" ? `${STATUS_LABEL.failed}. ` : "";
+  if (p.available)
+    return p.status === "failed" ? STATUS_LABEL.failed : "Disponible";
+  if (p.blocked?.kind === "next") return `${failed}Próximo ciclo`;
+  if (p.blocked) return `${failed}Bloqueado: ${missingText(p.blocked)}`;
+  return p.status === "failed" ? STATUS_LABEL.failed : null;
+}
+
+function missingText(b: { missingLabels: string[]; creditsShort: number }) {
+  const parts = [];
+  if (b.missingLabels.length) parts.push(`falta ${b.missingLabels.join(", ")}`);
+  if (b.creditsShort) parts.push(`faltan ${b.creditsShort} cr aprobados`);
+  return parts.join(" y ");
+}
+
+/** «Requiere 2 · Desbloquea 3»: la dependencia se lee sin seleccionar el curso. */
+function relationText(entry: CurriculumEntry, unlocks: number): string {
+  const requires = entry.prerequisites.length;
+  const parts = [];
+  if (requires || entry.minCredits) {
+    parts.push(
+      `Requiere ${[
+        requires ? String(requires) : null,
+        entry.minCredits ? `${entry.minCredits} cr` : null,
+      ]
+        .filter(Boolean)
+        .join(" + ")}`,
+    );
+  }
+  if (unlocks) parts.push(`Desbloquea ${unlocks}`);
+  return parts.join(" · ");
+}
 
 function CourseNode({
   ref,
   entry,
   role,
   dimmed,
+  unlocks,
   onSelect,
   progress,
 }: {
@@ -317,26 +556,40 @@ function CourseNode({
   entry: CurriculumEntry;
   role: Role | null;
   dimmed: boolean;
+  /** Cuántos cursos lo exigen. */
+  unlocks: number;
   onSelect: () => void;
-  progress?: {
-    status: PlanStatus;
-    period: string | null;
-    enrollment: number;
-    available: boolean;
-  };
+  progress?: Progress;
 }) {
   const sub = role === "selected" ? "opacity-80" : "text-muted-foreground";
   const done = progress?.status === "completed";
+  const locked =
+    progress?.status === "pending" && progress.blocked?.kind === "locked";
+  const relation = relationText(entry, unlocks);
+  const status = progress ? statusText(progress) : null;
+  // Lo que oye un lector de pantalla: código, nombre, créditos, estado y dependencias.
+  const accessibleName = [
+    [entry.code, entry.name].filter(Boolean).join(" "),
+    entry.credits != null ? `${entry.credits} créditos` : null,
+    status,
+    relation ? `${relation.toLowerCase().replaceAll(" · ", ", ")}` : null,
+    role && role !== "selected" ? ROLE_LABEL[role] : null,
+  ]
+    .filter(Boolean)
+    .join(". ");
   return (
     <button
       ref={ref}
       type="button"
       onClick={onSelect}
       aria-pressed={role === "selected"}
+      aria-label={accessibleName}
       title={entry.name}
       className={cn(
         "flex min-h-18 flex-col justify-between gap-1 rounded-lg border bg-card p-2 text-left text-xs shadow-xs outline-none transition-[opacity,colors] hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/60 motion-reduce:transition-none",
         entry.isSlot && "border-dashed bg-muted",
+        // Bloqueado: apagado y con borde punteado, pero legible (no es lo mismo que atenuado).
+        locked && "border-dashed border-foreground/25 bg-muted/70",
         done && "border-success/60 bg-success/10",
         progress?.status === "in_progress" && "border-info/70",
         progress?.status === "failed" && "border-destructive/60",
@@ -348,19 +601,21 @@ function CourseNode({
         <span>{entry.code ?? (entry.isSlot ? "Electivo" : "")}</span>
         {entry.credits != null && <span>{entry.credits} cr</span>}
       </span>
-      <span className="line-clamp-3 font-medium leading-snug">
+      <span
+        className={cn(
+          "line-clamp-3 font-medium leading-snug",
+          locked && !role && "text-muted-foreground",
+        )}
+      >
         {entry.name}
       </span>
-      {role && role !== "selected" ? (
-        <span className="sr-only">{ROLE_LABEL[role]}</span>
-      ) : null}
-      {entry.minCredits ? (
-        <span className={cn("text-[0.7rem]", sub)}>
-          Requiere {entry.minCredits} cr aprobados
-        </span>
-      ) : null}
       {progress && (
         <NodeProgress {...progress} selected={role === "selected"} />
+      )}
+      {relation && (
+        <span className={cn("text-[0.7rem] leading-tight", sub)}>
+          {relation}
+        </span>
       )}
     </button>
   );
@@ -368,14 +623,14 @@ function CourseNode({
 
 function Legend() {
   const items: [string, string][] = [
-    ["bg-highlight", "Prerrequisito directo"],
+    ["bg-highlight", "Lo que requiere"],
     ["bg-highlight/55", "Cadena anterior"],
-    ["bg-info", "Lo desbloquea"],
+    ["bg-foreground", "Lo que desbloquea"],
   ];
   return (
     <ul className="flex flex-wrap gap-4 text-xs text-muted-foreground">
       <li className="flex items-center gap-1.5">
-        <span className="h-0.5 w-5 bg-muted-foreground/50" />
+        <span className="h-0.5 w-5 bg-foreground/40" />
         Prerrequisito
       </li>
       {items.map(([color, label]) => (
@@ -423,7 +678,7 @@ function Details({
         "animate-in fade-in duration-200 ease-out motion-reduce:animate-none md:slide-in-from-bottom-1",
         // En móvil el grafo es largo y el detalle quedaría fuera de la pantalla: va como hoja
         // inferior, por encima del contenido.
-        "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:max-h-[65dvh] max-md:overflow-y-auto max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.35)] max-md:slide-in-from-bottom-8 max-md:duration-300",
+        "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:max-h-[45dvh] max-md:overflow-y-auto max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.35)] max-md:slide-in-from-bottom-8 max-md:duration-300",
       )}
     >
       <span
@@ -507,14 +762,9 @@ function NodeProgress({
   period,
   enrollment,
   available,
+  blocked,
   selected,
-}: {
-  status: PlanStatus;
-  period: string | null;
-  enrollment: number;
-  available: boolean;
-  selected: boolean;
-}) {
+}: Progress & { selected: boolean }) {
   const tone = (color: string) => (selected ? "text-inherit" : color);
   let badge: ReactNode = null;
   if (status === "completed") {
@@ -557,12 +807,40 @@ function NodeProgress({
     badge = (
       <span
         className={cn(
-          "inline-flex items-center gap-0.5",
-          tone("text-muted-foreground"),
+          "inline-flex items-center gap-0.5 font-medium",
+          tone("text-foreground"),
         )}
       >
         <CircleDot aria-hidden className="size-3" />
         Disponible
+      </span>
+    );
+  } else if (blocked?.kind === "next") {
+    badge = (
+      <span
+        className={cn(
+          "inline-flex items-center gap-0.5",
+          tone("text-muted-foreground"),
+        )}
+      >
+        <Clock aria-hidden className="size-3" />
+        Próximo ciclo
+      </span>
+    );
+  } else if (blocked) {
+    const missing = [
+      ...blocked.missingLabels,
+      blocked.creditsShort ? `${blocked.creditsShort} cr` : null,
+    ].filter(Boolean);
+    badge = (
+      <span
+        className={cn(
+          "inline-flex min-w-0 items-start gap-0.5 font-medium",
+          tone("text-muted-foreground"),
+        )}
+      >
+        <Lock aria-hidden className="mt-px size-3 shrink-0" />
+        <span className="min-w-0">Falta: {missing.join(", ")}</span>
       </span>
     );
   }
