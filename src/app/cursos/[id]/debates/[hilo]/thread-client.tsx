@@ -36,6 +36,8 @@ export function MineProvider({
   children: ReactNode;
 }) {
   const [mine, setMine] = useState<ReadonlySet<string>>(new Set());
+  // `revision` no se lee: es el disparador para volver a preguntar tras una respuesta nueva.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: dependencia intencional
   useEffect(() => {
     let alive = true;
     api
