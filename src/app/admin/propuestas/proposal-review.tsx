@@ -8,6 +8,11 @@ import {
   ProposalStatusBadge,
 } from "@/components/electives/proposal-status";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  Skeleton,
+  SkeletonCard,
+  SkeletonRegion,
+} from "@/components/ui/skeleton";
 import { apiErrorMessage } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
@@ -64,7 +69,23 @@ export function ProposalReview() {
         </p>
       )}
       {!items && !failed && (
-        <p className="text-sm text-muted-foreground">Cargando…</p>
+        <SkeletonRegion label="Cargando las propuestas" className="gap-3">
+          <SkeletonCard className="flex flex-col gap-2 rounded-lg p-4">
+            <div className="flex justify-between gap-2">
+              <Skeleton className="h-5 w-1/2" />
+              <Skeleton className="h-5 w-20" />
+            </div>
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-4 w-1/2" />
+            {status === "pending" && (
+              <div className="mt-3 flex gap-2">
+                <Skeleton className="h-11 w-24" />
+                <Skeleton className="h-11 w-24" />
+              </div>
+            )}
+          </SkeletonCard>
+        </SkeletonRegion>
       )}
       {items?.length === 0 && (
         <p className="text-sm text-muted-foreground">

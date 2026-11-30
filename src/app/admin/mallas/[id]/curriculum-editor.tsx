@@ -6,6 +6,11 @@ import { OriginBadge, StatusBadge } from "@/components/brand/curriculum-badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  Skeleton,
+  SkeletonCard,
+  SkeletonRegion,
+} from "@/components/ui/skeleton";
+import {
   apiErrorMessage,
   byTerm,
   type CurriculumEntry,
@@ -45,7 +50,36 @@ export function CurriculumEditor({
     return <p className="text-sm text-destructive">No existe esta malla.</p>;
   }
   if (!curriculum) {
-    return <p className="text-sm text-muted-foreground">Cargando…</p>;
+    return (
+      <SkeletonRegion label="Cargando el editor de la malla" className="gap-8">
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-72" />
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-9 w-40" />
+        </div>
+        <SkeletonCard className="flex flex-col gap-3 rounded-lg p-4">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-11 w-2/3" />
+        </SkeletonCard>
+        <SkeletonCard className="flex flex-col gap-3 rounded-lg p-4">
+          <Skeleton className="h-5 w-44" />
+          <Skeleton className="h-11 w-full" />
+        </SkeletonCard>
+        <div className="space-y-3">
+          <Skeleton className="h-5 w-44" />
+          <SkeletonCard className="h-24 rounded-lg" />
+        </div>
+        <div className="space-y-3">
+          <Skeleton className="h-5 w-24" />
+          <SkeletonCard className="flex flex-col divide-y rounded-lg">
+            <Skeleton className="m-3 h-5 w-3/4" />
+            <Skeleton className="m-3 h-5 w-2/3" />
+            <Skeleton className="m-3 h-5 w-4/5" />
+          </SkeletonCard>
+        </div>
+      </SkeletonRegion>
+    );
   }
 
   const terms = Math.max(curriculum.terms, 1);
@@ -489,7 +523,9 @@ function EntryEditor({
             className="w-full"
           >
             {description === undefined ? (
-              <p className="text-sm text-muted-foreground">Cargando…</p>
+              <SkeletonRegion label="Cargando la descripción del curso">
+                <Skeleton className="h-24 w-full rounded-md border" />
+              </SkeletonRegion>
             ) : (
               <textarea
                 name="description"

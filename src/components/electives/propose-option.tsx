@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { apiErrorMessage } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 
@@ -81,7 +82,27 @@ export function ProposeOption({
       </summary>
       <div className="mt-2 text-sm">
         {(access === "idle" || access === "loading") && (
-          <p className="text-muted-foreground">Cargando…</p>
+          <SkeletonRegion
+            label="Cargando el formulario para proponer un curso"
+            className="gap-2"
+          >
+            <Skeleton className="h-10 w-full" />
+            <div className="flex gap-2">
+              <div className="min-w-0 flex-[2] space-y-1">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-11 w-full rounded-md border" />
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-11 w-full rounded-md border" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-16 w-full rounded-md border" />
+            </div>
+            <Skeleton className="h-11 w-36" />
+          </SkeletonRegion>
         )}
         {access === "anonymous" && (
           <p className="text-muted-foreground">

@@ -15,6 +15,7 @@ import { EnrollmentTip, hasEnrollmentTip } from "@/components/enrollment-tip";
 import { NojaloTip } from "@/components/nojalo-tip";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import type { CurriculumView } from "@/lib/api/academic";
 import {
   countStatus,
@@ -179,23 +180,26 @@ function PlanBar({
             <X aria-hidden className="size-5" />
           </button>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {plan.ready ? (
-            <>
-              <span className="font-medium text-foreground tabular-nums">
-                {stats.completed} de {stats.total}
-              </span>{" "}
-              cursos
-              {stats.inProgress > 0 && ` · ${stats.inProgress} en curso`}
-              {stats.failed > 0 &&
-                ` · ${stats.failed} ${stats.failed === 1 ? "desaprobado" : "desaprobados"}`}
-              {stats.totalCredits > 0 &&
-                ` · ${stats.creditsDone} de ${stats.totalCredits} créditos`}
-            </>
-          ) : (
-            "Cargando tu avance…"
-          )}
-        </p>
+        {plan.ready ? (
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground tabular-nums">
+              {stats.completed} de {stats.total}
+            </span>{" "}
+            cursos
+            {stats.inProgress > 0 && ` · ${stats.inProgress} en curso`}
+            {stats.failed > 0 &&
+              ` · ${stats.failed} ${stats.failed === 1 ? "desaprobado" : "desaprobados"}`}
+            {stats.totalCredits > 0 &&
+              ` · ${stats.creditsDone} de ${stats.totalCredits} créditos`}
+          </p>
+        ) : (
+          <SkeletonRegion
+            label="Cargando tu avance"
+            className="h-5 justify-center"
+          >
+            <Skeleton className="h-4 w-64 max-w-full" />
+          </SkeletonRegion>
+        )}
         {progressbar("h-2 md:min-w-32 md:flex-1")}
         {plan.ready && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

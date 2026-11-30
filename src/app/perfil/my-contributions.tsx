@@ -6,6 +6,11 @@ import {
   ResourceCard,
   ResourceStatusBadge,
 } from "@/components/resources/resource-card";
+import {
+  Skeleton,
+  SkeletonCard,
+  SkeletonRegion,
+} from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import type { MyResource } from "@/lib/api/resources";
 
@@ -32,7 +37,18 @@ export function MyContributions() {
         </p>
       )}
       {!items && !failed && (
-        <p className="text-sm text-muted-foreground">Cargando…</p>
+        <SkeletonRegion label="Cargando tus aportes" className="gap-3">
+          <SkeletonCard className="flex flex-col gap-3 rounded-lg p-4 sm:flex-row sm:justify-between">
+            <div className="flex flex-1 flex-col gap-1.5">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-6 w-2/3" />
+              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="h-4 w-3/5" />
+              <Skeleton className="h-5 w-24" />
+            </div>
+            <Skeleton className="h-11 w-28" />
+          </SkeletonCard>
+        </SkeletonRegion>
       )}
       {items?.length === 0 && (
         <p className="text-sm text-muted-foreground">

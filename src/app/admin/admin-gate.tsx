@@ -2,6 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
+import {
+  Skeleton,
+  SkeletonCard,
+  SkeletonRegion,
+} from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 
@@ -38,7 +43,29 @@ export function AdminGate({
   }, [router, allowed]);
 
   if (state === "loading") {
-    return <p className="text-sm text-muted-foreground">Cargando…</p>;
+    // Las puertas que envuelven un enlace suelto muestran un botón fantasma; el panel principal
+    // de la página ya anuncia la carga.
+    if (hideWhenDenied) return <Skeleton className="h-11 w-40 rounded-lg" />;
+    return (
+      <SkeletonRegion
+        label="Cargando el panel de administración"
+        className="gap-3"
+      >
+        <Skeleton className="h-6 w-52" />
+        <SkeletonCard className="flex flex-col divide-y rounded-lg">
+          {Array.from({ length: 3 }, (_, i) => (
+            <div
+              // biome-ignore lint/suspicious/noArrayIndexKey: filas fijas de relleno
+              key={i}
+              className="flex h-14 items-center gap-3 px-4"
+            >
+              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-4 w-1/4" />
+            </div>
+          ))}
+        </SkeletonCard>
+      </SkeletonRegion>
+    );
   }
   if (state === "denied") {
     if (hideWhenDenied) return null;

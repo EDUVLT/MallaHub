@@ -3,6 +3,11 @@
 import { CloudCheck, HardDrive } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {
+  Skeleton,
+  SkeletonCard,
+  SkeletonRegion,
+} from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import { countStatus, type MyPlans as SyncedPlans } from "@/lib/planner/plan";
 import { listLocalPlans } from "@/lib/planner/storage";
@@ -48,7 +53,18 @@ export function MyPlans() {
       <h2 id="mis-planes" className="font-semibold">
         Mis planes
       </h2>
-      {!rows && <p className="text-sm text-muted-foreground">Cargando…</p>}
+      {!rows && (
+        <SkeletonRegion label="Cargando tus planes" className="gap-2">
+          <SkeletonCard className="flex flex-col gap-1 rounded-lg p-3">
+            <Skeleton className="h-5 w-3/5" />
+            <Skeleton className="h-4 w-4/5" />
+          </SkeletonCard>
+          <SkeletonCard className="flex flex-col gap-1 rounded-lg p-3">
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-4 w-2/3" />
+          </SkeletonCard>
+        </SkeletonRegion>
+      )}
       {rows?.length === 0 && (
         <p className="text-sm text-muted-foreground">
           Aún no marcas tu avance en ninguna malla. Abre la de tu carrera y toca

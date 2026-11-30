@@ -4,6 +4,7 @@ import { OriginBadge } from "@/components/brand/curriculum-badges";
 import { MissingCurriculum } from "@/components/missing-curriculum";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { SearchForm } from "@/components/search-form";
+import { SkeletonCard, SkeletonRegion } from "@/components/ui/skeleton";
 import { curriculumHref } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
 import { AccountDeletedNotice } from "./account-deleted-notice";
@@ -99,9 +100,8 @@ async function PublishedCurricula() {
 
 function ListSkeleton() {
   return (
-    <output
-      aria-label="Cargando mallas"
-      className="h-28 rounded-xl border bg-card motion-safe:animate-pulse"
-    />
+    <SkeletonRegion label="Cargando mallas">
+      <SkeletonCard className="h-28" />
+    </SkeletonRegion>
   );
 }

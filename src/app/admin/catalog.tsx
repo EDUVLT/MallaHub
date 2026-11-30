@@ -4,6 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { OriginBadge, StatusBadge } from "@/components/brand/curriculum-badges";
 import { Input } from "@/components/ui/input";
+import {
+  Skeleton,
+  SkeletonCard,
+  SkeletonRegion,
+} from "@/components/ui/skeleton";
 import { apiErrorMessage, type UniversityList } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import { numberOrNull, selectClass, textOrNull } from "./admin-gate";
@@ -30,7 +35,30 @@ export function Catalog() {
   }, [reload]);
 
   if (!universities) {
-    return <p className="text-sm text-muted-foreground">Cargando…</p>;
+    return (
+      <SkeletonRegion label="Cargando el catálogo académico" className="gap-8">
+        <SkeletonCard className="flex flex-col gap-4 rounded-lg p-4">
+          <div className="space-y-1">
+            <Skeleton className="h-5 w-52" />
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <div className="flex flex-col gap-2 border-l-2 pl-3">
+            <Skeleton className="h-5 w-44" />
+            <Skeleton className="h-5 w-64" />
+            <Skeleton className="h-11 w-full max-w-sm" />
+          </div>
+          <Skeleton className="h-11 w-full max-w-sm" />
+        </SkeletonCard>
+        <SkeletonCard className="flex flex-col gap-3 rounded-lg border-dashed p-4">
+          <Skeleton className="h-5 w-40" />
+          <div className="flex flex-wrap gap-3">
+            <Skeleton className="h-11 w-64" />
+            <Skeleton className="h-11 w-28" />
+            <Skeleton className="h-11 w-48" />
+          </div>
+        </SkeletonCard>
+      </SkeletonRegion>
+    );
   }
 
   return (

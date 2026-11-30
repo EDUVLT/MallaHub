@@ -4,6 +4,7 @@ import { ArrowRight, GitMerge, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import { apiErrorMessage, type UniversityList } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 
@@ -160,6 +161,26 @@ export function CourseMerge() {
       {done && (
         <output className="text-sm text-success">Los cursos se unieron.</output>
       )}
+      {busy && !preview && (
+        <SkeletonRegion
+          label="Cargando la vista previa"
+          className="gap-4 rounded-lg border bg-card p-4 text-sm"
+        >
+          <Skeleton className="h-7 w-32" />
+          <Skeleton className="h-5 w-3/4" />
+          <Skeleton className="h-5 w-full" />
+          <div className="space-y-1 pl-5">
+            {Array.from({ length: 7 }, (_, i) => (
+              <Skeleton
+                // biome-ignore lint/suspicious/noArrayIndexKey: viñetas fijas de relleno
+                key={i}
+                className="h-5 w-4/5"
+              />
+            ))}
+          </div>
+          <Skeleton className="h-11 w-40" />
+        </SkeletonRegion>
+      )}
       {preview && (
         <section
           aria-labelledby="merge-preview"
@@ -288,18 +309,35 @@ function CoursePicker({
         </p>
       )}
       <ul className="max-h-48 space-y-1 overflow-y-auto">
-        {results.map((course) => (
-          <li key={course.id}>
-            <button
-              type="button"
-              onClick={() => onChange(course)}
-              className="tap w-full rounded-md px-2 text-left text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        {loading && (
+          <li>
+            <SkeletonRegion
+              label={`Cargando resultados de ${title.toLowerCase()}`}
+              className="gap-1"
             >
-              {course.code ? `${course.code} · ` : ""}
-              {course.name}
-            </button>
+              {Array.from({ length: 3 }, (_, i) => (
+                <Skeleton
+                  // biome-ignore lint/suspicious/noArrayIndexKey: resultados fijos de relleno
+                  key={i}
+                  className="h-11 w-full rounded-md"
+                />
+              ))}
+            </SkeletonRegion>
           </li>
-        ))}
+        )}
+        {!loading &&
+          results.map((course) => (
+            <li key={course.id}>
+              <button
+                type="button"
+                onClick={() => onChange(course)}
+                className="tap w-full rounded-md px-2 text-left text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {course.code ? `${course.code} · ` : ""}
+                {course.name}
+              </button>
+            </li>
+          ))}
       </ul>
     </fieldset>
   );

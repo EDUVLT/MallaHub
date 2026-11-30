@@ -4,6 +4,7 @@ import { Copy, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
 import type { CurriculumView } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/client";
@@ -190,7 +191,20 @@ export function CopyProgress({
             No encontramos avance en otra malla de esta universidad.
           </p>
         )}
-        {busy && <output className="text-sm">Preparando vista previa…</output>}
+        {busy && (
+          <SkeletonRegion
+            label="Cargando la vista previa"
+            className="gap-3 text-sm"
+          >
+            <Skeleton className="h-5 w-full" />
+            <div className="space-y-2 pl-5">
+              <Skeleton className="h-5 w-4/5" />
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="h-5 w-2/3" />
+            </div>
+            <Skeleton className="h-11 w-40" />
+          </SkeletonRegion>
+        )}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}

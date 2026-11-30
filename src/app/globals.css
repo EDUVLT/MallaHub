@@ -260,6 +260,19 @@
     opacity: 0;
   }
 }
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.68;
+  }
+}
+
+@utility skeleton-region {
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      fade var(--duration-enter) var(--ease-out) 150ms both,
+      skeleton-pulse 2s ease-in-out 410ms infinite;
+  }
+}
 @keyframes rise {
   from {
     translate: 0 var(--rise, 10px);

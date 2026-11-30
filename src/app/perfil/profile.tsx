@@ -12,6 +12,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Skeleton,
+  SkeletonCard,
+  SkeletonRegion,
+} from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { signOut } from "@/lib/auth/client";
@@ -54,7 +59,36 @@ export function Profile() {
     );
   }
   if (!profile) {
-    return <p className="text-sm text-muted-foreground">Cargando…</p>;
+    return (
+      <SkeletonRegion label="Cargando tu perfil" className="gap-4">
+        <SkeletonCard className="flex flex-col gap-4 py-4">
+          <div className="space-y-2 px-4">
+            <Skeleton className="h-6 w-44" />
+            <Skeleton className="h-4 w-56" />
+          </div>
+          <div className="space-y-3 px-4">
+            <Skeleton className="h-5 w-full" />
+            <Skeleton className="h-5 w-4/5" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="flex justify-end border-t bg-muted/50 p-4">
+            <Skeleton className="h-9 w-28" />
+          </div>
+        </SkeletonCard>
+        <div className="space-y-3">
+          <Skeleton className="h-5 w-24" />
+          <SkeletonCard className="h-16 rounded-lg" />
+        </div>
+        <div className="space-y-3">
+          <Skeleton className="h-5 w-28" />
+          <SkeletonCard className="h-28 rounded-lg" />
+        </div>
+        <div className="space-y-3">
+          <Skeleton className="h-5 w-40" />
+          <SkeletonCard className="h-24 rounded-lg" />
+        </div>
+      </SkeletonRegion>
+    );
   }
 
   const verification = profile.studentVerification;
