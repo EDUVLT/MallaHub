@@ -212,6 +212,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/admin/academic/courses/merge/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["AdminAcademicController_previewCourseMerge"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/courses/merge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["AdminAcademicController_mergeCourses"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/admin/academic/countries": {
     parameters: {
       query?: never;
@@ -1239,6 +1271,34 @@ export interface components {
         }[];
       }[];
     };
+    CourseMergePreview: {
+      source: {
+        id: string;
+        code: string | null;
+        name: string;
+      };
+      destination: {
+        id: string;
+        code: string | null;
+        name: string;
+      };
+      curricula: {
+        id: string;
+        name: string;
+      }[];
+      electiveOptions: number;
+      duplicateOptions: number;
+      concentrationCourses: number;
+      duplicateConcentrations: number;
+      proposals: number;
+      resources: number;
+      resourceVotes: number;
+      threads: number;
+      replies: number;
+      chosenPlanEntries: number;
+      reports: number;
+      conflicts: string[];
+    };
     CountryList: {
       code: string;
       name: string;
@@ -2228,6 +2288,72 @@ export interface operations {
         };
       };
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_previewCourseMerge: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          sourceId: string;
+          destinationId: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CourseMergePreview"];
+        };
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_mergeCourses: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          sourceId: string;
+          destinationId: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CourseMergePreview"];
+        };
+      };
+      /** @description Solo editores y admins */
+      403: {
         headers: {
           [name: string]: unknown;
         };

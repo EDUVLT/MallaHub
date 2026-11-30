@@ -436,6 +436,25 @@ export function usePlan(curriculum: CurriculumView, meta: PlanMeta) {
       new Set(Object.keys(imported)),
     );
 
+  /** Copia entre mallas: conserva cada entrada del destino que ya tenga avance. */
+  const copyEntries = (copied: PlanEntries) => {
+    setUndo(null);
+    update((prev) => {
+      const next = { ...prev };
+      for (const [id, entry] of Object.entries(copied)) {
+        const current = prev[id];
+        if (
+          !current ||
+          (current.status === "pending" &&
+            !current.period &&
+            !current.chosenCourseId)
+        )
+          next[id] = entry;
+      }
+      return next;
+    });
+  };
+
   /** Deshace el último cambio con inferencia o importación. */
   const undoLast = () => {
     if (!undo) return;
@@ -561,6 +580,7 @@ export function usePlan(curriculum: CurriculumView, meta: PlanMeta) {
     setEnrollment,
     completeTerm,
     importEntries,
+    copyEntries,
     enableSync,
     disableSync,
     resolve,

@@ -18,6 +18,14 @@ export default function AdminPage() {
       <div className="flex flex-wrap gap-2">
         <AdminGate hideWhenDenied>
           <Link
+            href="/admin/unir-cursos"
+            className="tap inline-flex w-fit items-center rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted"
+          >
+            Unir cursos
+          </Link>
+        </AdminGate>
+        <AdminGate hideWhenDenied>
+          <Link
             href="/admin/propuestas"
             className="tap inline-flex w-fit items-center rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted"
           >

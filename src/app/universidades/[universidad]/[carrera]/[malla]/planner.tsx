@@ -32,6 +32,7 @@ import {
   usePlan,
 } from "@/lib/planner/use-plan";
 import { cn } from "@/lib/utils";
+import { CopyProgress } from "./copy-progress";
 import { CurriculumGrid } from "./curriculum-grid";
 import { ImportHistory } from "./import-history";
 
@@ -207,6 +208,14 @@ function PlanBar({
                 }}
               />
             )}
+            <CopyProgress
+              curriculum={curriculum}
+              currentEntries={plan.entries}
+              onCopy={(entries) => {
+                plan.copyEntries(entries);
+                setSheet(false);
+              }}
+            />
             <SyncControls
               plan={plan}
               onEnable={() => setConsent(true)}
