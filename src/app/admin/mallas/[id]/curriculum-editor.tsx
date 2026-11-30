@@ -16,6 +16,7 @@ import {
 import { api } from "@/lib/api/client";
 import { numberOrNull, selectClass, textOrNull } from "../../admin-gate";
 import { Labeled, QuickForm } from "../../quick-form";
+import { ElectivesEditor } from "./electives-editor";
 
 const FAILED = "No se pudo guardar. Inténtalo de nuevo.";
 
@@ -54,6 +55,7 @@ export function CurriculumEditor({
     <div className="flex flex-col gap-8">
       <Header curriculum={curriculum} reload={reload} />
       <Details curriculum={curriculum} reload={reload} />
+      <ElectivesEditor curriculum={curriculum} reload={reload} />
 
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">Agregar a la malla</h2>

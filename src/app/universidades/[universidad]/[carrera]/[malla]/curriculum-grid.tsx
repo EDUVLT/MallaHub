@@ -21,12 +21,14 @@ import {
   useRef,
   useState,
 } from "react";
+import { ProposeOption } from "@/components/electives/propose-option";
 import { buttonVariants } from "@/components/ui/button";
 import {
   byTerm,
   type CurriculumEntry,
   type CurriculumView,
 } from "@/lib/api/academic";
+import { api } from "@/lib/api/client";
 import {
   type Blocked,
   enrollmentLabel,
@@ -50,6 +52,7 @@ export interface GridPlan {
   setStatus: (entryId: string, status: PlanStatus) => void;
   setPeriod: (entryId: string, period: string | null) => void;
   setEnrollment: (entryId: string, enrollment: number) => void;
+  chooseCourse: (entryId: string, courseId: string | null) => void;
   completeTerm: (term: number) => void;
 }
 
@@ -74,6 +77,27 @@ export function CurriculumGrid({
   plan?: GridPlan;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [chosenNames, setChosenNames] = useState<Record<string, string>>({});
+  const chosenIds = [
+    ...new Set(
+      Object.values(plan?.entries ?? {})
+        .map((e) => e.chosenCourseId)
+        .filter((id): id is string => !!id),
+    ),
+  ]
+    .sort()
+    .join(",");
+  useEffect(() => {
+    for (const id of chosenIds.split(",").filter(Boolean)) {
+      if (chosenNames[id]) continue;
+      void api
+        .GET("/api/academic/courses/{id}", { params: { path: { id } } })
+        .then(({ data }) => {
+          if (data)
+            setChosenNames((previous) => ({ ...previous, [id]: data.name }));
+        });
+    }
+  }, [chosenIds, chosenNames]);
   const byId = useMemo(
     () => new Map(curriculum.entries.map((e) => [e.id, e])),
     [curriculum.entries],
@@ -274,6 +298,23 @@ export function CurriculumGrid({
                       key={entry.id}
                       ref={register(entry.id)}
                       entry={entry}
+                      chosenName={
+                        curriculum.electiveGroups
+                          .flatMap((g) => g.options)
+                          .find(
+                            (o) =>
+                              o.courseId ===
+                              plan?.entries[entry.id]?.chosenCourseId,
+                          )?.name ??
+                        chosenNames[
+                          plan?.entries[entry.id]?.chosenCourseId ?? ""
+                        ]
+                      }
+                      groupName={
+                        curriculum.electiveGroups.find(
+                          (g) => g.id === entry.electiveGroupId,
+                        )?.name
+                      }
                       role={roles.get(entry.id) ?? null}
                       dimmed={!!selected && !roles.has(entry.id)}
                       unlocks={unlocksOf.get(entry.id)?.length ?? 0}
@@ -548,6 +589,8 @@ function relationText(entry: CurriculumEntry, unlocks: number): string {
 function CourseNode({
   ref,
   entry,
+  chosenName,
+  groupName,
   role,
   dimmed,
   unlocks,
@@ -556,6 +599,8 @@ function CourseNode({
 }: {
   ref: (node: HTMLElement | null) => void;
   entry: CurriculumEntry;
+  chosenName?: string;
+  groupName?: string;
   role: Role | null;
   dimmed: boolean;
   /** Cuántos cursos lo exigen. */
@@ -571,7 +616,7 @@ function CourseNode({
   const status = progress ? statusText(progress) : null;
   // Lo que oye un lector de pantalla: código, nombre, créditos, estado y dependencias.
   const accessibleName = [
-    [entry.code, entry.name].filter(Boolean).join(" "),
+    [entry.code, chosenName ?? entry.name].filter(Boolean).join(" "),
     entry.credits != null ? `${entry.credits} créditos` : null,
     status,
     relation ? `${relation.toLowerCase().replaceAll(" · ", ", ")}` : null,
@@ -609,7 +654,14 @@ function CourseNode({
           locked && !role && "text-muted-foreground",
         )}
       >
-        {entry.name}
+        {entry.isSlot && !chosenName
+          ? `${entry.name} · Elige curso`
+          : (chosenName ?? entry.name)}
+        {entry.isSlot && groupName && (
+          <span className="block text-[0.7rem] font-normal opacity-80">
+            {groupName}
+          </span>
+        )}
       </span>
       {progress && (
         <NodeProgress {...progress} selected={role === "selected"} />
@@ -719,9 +771,9 @@ function Details({
         </button>
       </div>
       {/* La ficha va arriba: en la hoja móvil, lo de abajo queda fuera de la vista. */}
-      {entry.courseId && (
+      {(entry.courseId || plan?.entries[entry.id]?.chosenCourseId) && (
         <Link
-          href={`/cursos/${entry.courseId}?malla=${curriculum.id}`}
+          href={`/cursos/${entry.courseId ?? plan?.entries[entry.id]?.chosenCourseId}?malla=${curriculum.id}`}
           className={buttonVariants({
             variant: "outline",
             className: "h-auto justify-start gap-3 py-2 text-left",
@@ -768,7 +820,153 @@ function Details({
           )}
         </div>
       </div>
+      {entry.isSlot && plan && (
+        <ElectiveChooser entry={entry} curriculum={curriculum} plan={plan} />
+      )}
       {plan && <PlanControls key={entry.id} entry={entry} plan={plan} />}
+    </section>
+  );
+}
+
+function ElectiveChooser({
+  entry,
+  curriculum,
+  plan,
+}: {
+  entry: CurriculumEntry;
+  curriculum: CurriculumView;
+  plan: GridPlan;
+}) {
+  const group = curriculum.electiveGroups.find(
+    (g) => g.id === entry.electiveGroupId,
+  );
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<
+    { id: string; code: string | null; name: string }[]
+  >([]);
+  const [error, setError] = useState("");
+  const chosen = plan.entries[entry.id]?.chosenCourseId;
+  const options =
+    group?.kind === "restricted"
+      ? group.options
+      : results.map((c) => ({
+          id: c.id,
+          courseId: c.id,
+          code: c.code,
+          name: c.name,
+          credits: null,
+          requires: [] as string[],
+        }));
+  async function search() {
+    if (query.trim().length < 2 || query.trim().length > 20) return;
+    const { data } = await api.GET(
+      "/api/academic/universities/{university}/courses",
+      {
+        params: {
+          path: { university: curriculum.university.slug },
+          query: { query: query.trim() },
+        },
+      },
+    );
+    if (data) {
+      setResults(data);
+      setError("");
+    } else setError("No pudimos buscar cursos. Inténtalo de nuevo.");
+  }
+  return (
+    <section className="rounded-lg border p-3">
+      <h3 className="font-medium">{group?.name ?? "Curso electivo"}</h3>
+      {group?.description && (
+        <p className="text-muted-foreground">{group.description}</p>
+      )}
+      {group?.kind !== "restricted" && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <label className="flex-1 text-xs">
+            Buscar curso de {curriculum.university.name}
+            <input
+              value={query}
+              maxLength={20}
+              onChange={(e) => setQuery(e.target.value)}
+              className="tap mt-1 w-full rounded-md border bg-background px-3 text-sm"
+              placeholder="Nombre o código"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={search}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Buscar
+          </button>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      )}
+      {chosen && (
+        <button
+          type="button"
+          onClick={() => plan.chooseCourse(entry.id, null)}
+          className={buttonVariants({ variant: "outline", className: "mt-2" })}
+        >
+          Quitar elección
+        </button>
+      )}
+      {options.length === 0 && group?.kind === "restricted" && (
+        <p className="mt-2 text-muted-foreground">
+          Aún no hay opciones registradas.
+        </p>
+      )}
+      <ul className="mt-2 flex flex-col gap-2">
+        {options.map((option) => (
+          <li key={option.courseId} className="rounded-md border p-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-medium">{option.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {option.code ?? "Sin código"}
+                  {option.credits != null && ` · ${option.credits} créditos`}
+                </p>
+                {option.requires.length > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Requiere:{" "}
+                    {option.requires
+                      .map(
+                        (id) =>
+                          curriculum.entries.find((e) => e.id === id)?.name ??
+                          id,
+                      )
+                      .join(", ")}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => plan.chooseCourse(entry.id, option.courseId)}
+                disabled={
+                  chosen === option.courseId ||
+                  Object.entries(plan.entries).some(
+                    ([id, e]) =>
+                      id !== entry.id && e.chosenCourseId === option.courseId,
+                  )
+                }
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {chosen === option.courseId ? "Elegido" : "Elegir"}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {group?.kind === "restricted" && (
+        <ProposeOption
+          curriculumId={curriculum.id}
+          groupId={group.id}
+          groupName={group.name}
+        />
+      )}
     </section>
   );
 }

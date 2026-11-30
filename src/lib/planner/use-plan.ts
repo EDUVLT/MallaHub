@@ -381,12 +381,18 @@ export function usePlan(curriculum: CurriculumView, meta: PlanMeta) {
         status: prev[id]?.status ?? "pending",
         period: prev[id]?.period ?? null,
         enrollment: prev[id]?.enrollment ?? 1,
+        chosenCourseId: prev[id]?.chosenCourseId ?? null,
         ...change,
       },
     });
 
   const setStatus = (id: string, status: PlanStatus) =>
     updateInferring(patch(id, { status }), [id]);
+
+  const chooseCourse = (id: string, chosenCourseId: string | null) => {
+    setUndo(null);
+    update(patch(id, { chosenCourseId }));
+  };
 
   const setPeriod = (id: string, period: string | null) => {
     setUndo(null);
@@ -550,6 +556,7 @@ export function usePlan(curriculum: CurriculumView, meta: PlanMeta) {
     undoLast,
     dismissUndo: () => setUndo(null),
     setStatus,
+    chooseCourse,
     setPeriod,
     setEnrollment,
     completeTerm,

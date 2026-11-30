@@ -13,10 +13,12 @@ type Role = components["schemas"]["MyProfile"]["role"];
  */
 export function AdminGate({
   children,
-  roles = ["admin"],
+  roles = ["editor", "admin"],
+  hideWhenDenied = false,
 }: {
   children: ReactNode;
   roles?: Role[];
+  hideWhenDenied?: boolean;
 }) {
   const router = useRouter();
   // Clave estable: un array por defecto cambia en cada render y repetiría la petición.
@@ -39,11 +41,14 @@ export function AdminGate({
     return <p className="text-sm text-muted-foreground">Cargando…</p>;
   }
   if (state === "denied") {
+    if (hideWhenDenied) return null;
     return (
       <p role="alert" className="text-sm text-destructive">
         {roles.includes("moderator")
           ? "Esta sección es solo para moderadores y administradores."
-          : "Esta sección es solo para administradores."}
+          : roles.includes("editor")
+            ? "Esta sección es solo para editores de mallas y administradores."
+            : "Esta sección es solo para administradores."}
       </p>
     );
   }

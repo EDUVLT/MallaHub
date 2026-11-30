@@ -33,10 +33,10 @@ export default function ModerationGuidePage() {
     >
       <h2 id="rol">El rol de moderador</h2>
       <p>
-        Los roles de moderador y administrador los asigna EDUVLT a personas de
-        confianza; no se piden desde la web. Como moderador ves información que
-        el resto no ve (quién subió cada aporte y cómo consta el permiso de un
-        docente): úsala solo para moderar y no la compartas.
+        Los roles de moderación, editor de mallas y admin los asigna EDUVLT a
+        personas de confianza; no se piden desde la web. Como moderador ves
+        información que el resto no ve (quién subió cada aporte y cómo consta el
+        permiso de un docente): úsala solo para moderar y no la compartas.
       </p>
 
       <h2 id="panel">El panel de moderación</h2>
@@ -160,7 +160,8 @@ export default function ModerationGuidePage() {
       </ul>
       <p>
         La resolución también cierra los demás reportes abiertos sobre lo mismo.
-        Los errores en mallas y cursos los corrige un administrador.
+        Los errores en mallas y cursos los corrige un editor de mallas o un
+        admin.
       </p>
 
       <h2 id="historial">Historial y restaurar</h2>

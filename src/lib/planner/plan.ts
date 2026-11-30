@@ -11,6 +11,7 @@ export interface PlanEntry {
   period: string | null;
   /** Veces matriculado: 1, 2 (bica), 3 (trica)… */
   enrollment: number;
+  chosenCourseId?: string | null;
 }
 
 /** Estado de cada curso en el plan; los ausentes están pendientes y sin período. */
@@ -84,8 +85,12 @@ export function normalize(
     ).includes(e.status)
       ? e.status
       : "pending";
-    if (status === "pending" && !period) continue;
-    out[id] = { status, period, enrollment };
+    const chosenCourseId =
+      typeof e.chosenCourseId === "string" && e.chosenCourseId
+        ? e.chosenCourseId
+        : null;
+    if (status === "pending" && !period && !chosenCourseId) continue;
+    out[id] = { status, period, enrollment, chosenCourseId };
   }
   return out;
 }
@@ -97,6 +102,7 @@ export function fromServer(plan: ServerPlan): PlanEntries {
       status: e.status,
       period: e.period,
       enrollment: e.enrollment ?? 1,
+      chosenCourseId: e.chosenCourseId ?? null,
     };
   }
   return out;
@@ -108,6 +114,7 @@ export function toServer(entries: PlanEntries) {
     status: e.status,
     period: e.period,
     enrollment: e.enrollment,
+    chosenCourseId: e.chosenCourseId ?? null,
   }));
 }
 
@@ -120,7 +127,8 @@ export function differences(a: PlanEntries, b: PlanEntries): number {
     if (
       x?.status !== y?.status ||
       (x?.period ?? null) !== (y?.period ?? null) ||
-      (x?.enrollment ?? 1) !== (y?.enrollment ?? 1)
+      (x?.enrollment ?? 1) !== (y?.enrollment ?? 1) ||
+      (x?.chosenCourseId ?? null) !== (y?.chosenCourseId ?? null)
     ) {
       n++;
     }
@@ -150,6 +158,21 @@ export function prerequisiteChain(
   return [...seen];
 }
 
+export function optionPrerequisites(
+  curriculum: CurriculumView,
+  entryId: string,
+  entries: PlanEntries,
+): string[] {
+  const slot = curriculum.entries.find((e) => e.id === entryId);
+  const group = curriculum.electiveGroups.find(
+    (g) => g.id === slot?.electiveGroupId,
+  );
+  return (
+    group?.options.find((o) => o.courseId === entries[entryId]?.chosenCourseId)
+      ?.requires ?? []
+  );
+}
+
 /**
  * Si un curso está aprobado o en curso, sus prerrequisitos ya se aprobaron (quizá en otro
  * ciclo). Devuelve el plan con esa cadena completada y qué cursos se infirieron. Los cursos
@@ -166,12 +189,16 @@ export function inferPrerequisites(
   for (const id of ids) {
     const s = next[id]?.status;
     if (s !== "completed" && s !== "in_progress") continue;
-    for (const pre of prerequisiteChain(curriculum, id)) {
+    for (const pre of [
+      ...prerequisiteChain(curriculum, id),
+      ...optionPrerequisites(curriculum, id, entries),
+    ]) {
       if (next[pre]?.status === "completed" || keep.has(pre)) continue;
       next[pre] = {
         status: "completed",
         period: next[pre]?.period ?? null,
         enrollment: next[pre]?.enrollment ?? 1,
+        chosenCourseId: next[pre]?.chosenCourseId ?? null,
       };
       inferred.push(pre);
     }
@@ -234,11 +261,15 @@ export function planStats(
   for (const e of curriculum.entries) {
     const s = statusOf(e.id);
     if (s !== "pending" && s !== "failed") continue;
-    const missing = e.prerequisites.filter((p) => {
+    const prerequisites = [
+      ...e.prerequisites,
+      ...optionPrerequisites(curriculum, e.id, entries),
+    ];
+    const missing = prerequisites.filter((p) => {
       const ps = statusOf(p);
       return ps !== "completed" && ps !== "in_progress";
     });
-    const waiting = e.prerequisites.some((p) => statusOf(p) === "in_progress");
+    const waiting = prerequisites.some((p) => statusOf(p) === "in_progress");
     const minCredits = e.minCredits ?? 0;
     if (!missing.length && !waiting && minCredits <= creditsDone) {
       available.add(e.id);

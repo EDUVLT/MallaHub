@@ -15,18 +15,14 @@ import {
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { signOut } from "@/lib/auth/client";
+import { ROLE_LABEL } from "@/lib/role-labels";
 import { DeleteAccount } from "./delete-account";
 import { MyContributions } from "./my-contributions";
 import { MyPlans } from "./my-plans";
+import { MyProposals } from "./my-proposals";
 import { UsernameEditor } from "./username-editor";
 
 type MyProfile = components["schemas"]["MyProfile"];
-
-const ROLE_LABEL: Record<MyProfile["role"], string> = {
-  user: "Usuario",
-  moderator: "Moderador",
-  admin: "Administrador",
-};
 
 export function Profile() {
   const router = useRouter();
@@ -62,7 +58,7 @@ export function Profile() {
   }
 
   const verification = profile.studentVerification;
-  const staff = profile.role === "admin" || profile.role === "moderator";
+  const staff = profile.role !== "user";
 
   return (
     <div className="flex flex-col gap-4">
@@ -82,18 +78,20 @@ export function Profile() {
               <span className="text-muted-foreground">Rol</span>
               <span className="flex flex-wrap items-center justify-end gap-x-3">
                 {ROLE_LABEL[profile.role]}
-                <Link
-                  href="/moderacion"
-                  className="tap inline-flex items-center underline underline-offset-4"
-                >
-                  Moderación
-                </Link>
-                {profile.role === "admin" && (
+                {(profile.role === "moderator" || profile.role === "admin") && (
+                  <Link
+                    href="/moderacion"
+                    className="tap inline-flex items-center underline underline-offset-4"
+                  >
+                    Moderación
+                  </Link>
+                )}
+                {(profile.role === "admin" || profile.role === "editor") && (
                   <Link
                     href="/admin"
                     className="tap inline-flex items-center underline underline-offset-4"
                   >
-                    Administrar mallas
+                    Catálogo
                   </Link>
                 )}
               </span>
@@ -128,6 +126,8 @@ export function Profile() {
       <MyPlans />
 
       {(verification || staff) && <MyContributions />}
+
+      <MyProposals />
 
       <DeleteAccount userId={profile.id} />
     </div>

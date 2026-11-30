@@ -68,6 +68,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/admin/team": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["TeamController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/team/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["TeamController_history"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["TeamController_search"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/users/{id}/role": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations["TeamController_change"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/academic/search": {
     parameters: {
       query?: never;
@@ -92,6 +156,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations["ExplorerController_universities"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/academic/universities/{university}/courses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ExplorerController_searchCourses"];
     put?: never;
     post?: never;
     delete?: never;
@@ -274,6 +354,214 @@ export interface paths {
     options?: never;
     head?: never;
     patch: operations["AdminAcademicController_updateCourse"];
+    trace?: never;
+  };
+  "/api/admin/academic/universities/{university}/courses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["AdminAcademicController_searchCourses"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/elective-groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["AdminAcademicController_addGroup"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/elective-groups/{groupId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations["AdminAcademicController_removeGroup"];
+    options?: never;
+    head?: never;
+    patch: operations["AdminAcademicController_updateGroup"];
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/entries/{entryId}/elective-group": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations["AdminAcademicController_assignGroup"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/elective-groups/{groupId}/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["AdminAcademicController_addOption"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/elective-groups/{groupId}/options/{optionId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations["AdminAcademicController_removeOption"];
+    options?: never;
+    head?: never;
+    patch: operations["AdminAcademicController_updateOption"];
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/concentrations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["AdminAcademicController_addConcentration"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/curricula/{id}/concentrations/{concentrationId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations["AdminAcademicController_removeConcentration"];
+    options?: never;
+    head?: never;
+    patch: operations["AdminAcademicController_updateConcentration"];
+    trace?: never;
+  };
+  "/api/academic/elective-proposals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ElectiveProposalsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/academic/elective-proposals/mine": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ElectiveProposalsController_mine"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/elective-proposals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["ElectiveProposalReviewController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/elective-proposals/{id}/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ElectiveProposalReviewController_accept"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/academic/elective-proposals/{id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["ElectiveProposalReviewController_reject"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/resources": {
@@ -712,7 +1000,7 @@ export interface components {
       email: string;
       emailVerified: boolean;
       /** @enum {string} */
-      role: "user" | "moderator" | "admin";
+      role: "user" | "editor" | "moderator" | "admin";
       studentVerification: {
         institutionName: string;
         /** Format: email */
@@ -720,6 +1008,61 @@ export interface components {
         /** Format: date-time */
         verifiedAt: string;
       } | null;
+    };
+    TeamList: {
+      id: string;
+      name: string;
+      username: string | null;
+      /** Format: email */
+      email: string;
+      /** @enum {string} */
+      role: "user" | "editor" | "moderator" | "admin";
+      studentVerified: boolean;
+      /** Format: date-time */
+      createdAt: string;
+    }[];
+    TeamHistory: {
+      id: string;
+      userId: string | null;
+      targetName: string | null;
+      targetUsername: string | null;
+      actorId: string | null;
+      actorName: string;
+      actorUsername: string | null;
+      /** @enum {string} */
+      previousRole: "user" | "editor" | "moderator" | "admin";
+      /** @enum {string} */
+      role: "user" | "editor" | "moderator" | "admin";
+      note: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    }[];
+    TeamSearchQuery: {
+      query: string;
+    };
+    UserSearch: {
+      id: string;
+      name: string;
+      username: string | null;
+      /** Format: email */
+      email: string;
+      /** @enum {string} */
+      role: "user" | "editor" | "moderator" | "admin";
+      studentVerified: boolean;
+      /** Format: date-time */
+      createdAt: string;
+    }[];
+    RoleChangeBody: {
+      /** @enum {string} */
+      role: "user" | "editor" | "moderator" | "admin";
+      note?: string;
+    };
+    RoleChangeResult: {
+      id: string;
+      /** @enum {string} */
+      role: "user" | "editor" | "moderator" | "admin";
+      /** @enum {string} */
+      previousRole: "user" | "editor" | "moderator" | "admin";
     };
     SearchResults: {
       universities: {
@@ -783,6 +1126,11 @@ export interface components {
         }[];
       }[];
     }[];
+    UniversityCourseSearch: {
+      id: string;
+      code: string | null;
+      name: string;
+    }[];
     CurriculumView: {
       id: string;
       slug: string;
@@ -822,6 +1170,33 @@ export interface components {
         minCredits: number | null;
         position: number;
         prerequisites: string[];
+        electiveGroupId: string | null;
+      }[];
+      electiveGroups: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        kind: "restricted" | "free";
+        description: string | null;
+        options: {
+          id: string;
+          courseId: string;
+          code: string | null;
+          name: string;
+          credits: number | null;
+          requires: string[];
+        }[];
+      }[];
+      concentrations: {
+        id: string;
+        name: string;
+        description: string | null;
+        requiredCredits: number;
+        courses: {
+          courseId: string;
+          code: string | null;
+          name: string;
+        }[];
       }[];
     };
     CourseView: {
@@ -853,6 +1228,7 @@ export interface components {
         minCredits: number | null;
         /** @enum {string} */
         kind: "required" | "elective";
+        electiveGroupName?: string | null;
         prerequisites: {
           courseId: string | null;
           name: string;
@@ -923,6 +1299,99 @@ export interface components {
       name?: string;
       code?: string | null;
       description?: string | null;
+    };
+    ElectiveGroupInput: {
+      name: string;
+      /** @enum {string} */
+      kind: "restricted" | "free";
+      description?: string | null;
+    };
+    CreatedId: {
+      id: string;
+    };
+    ElectiveGroupPatch: {
+      name?: string;
+      /** @enum {string} */
+      kind?: "restricted" | "free";
+      description?: string | null;
+    };
+    AssignElectiveGroup: {
+      electiveGroupId: string | null;
+    };
+    ElectiveOptionInput: {
+      courseId?: string;
+      code?: string | null;
+      name?: string | null;
+      credits?: number | null;
+      /** @default [] */
+      requires: string[];
+    };
+    ElectiveOptionCreated: {
+      id: string;
+      courseId: string;
+    };
+    ElectiveOptionPatch: {
+      credits?: number | null;
+      requires?: string[];
+    };
+    ConcentrationInput: {
+      name: string;
+      description?: string | null;
+      requiredCredits: number;
+      courseIds: string[];
+    };
+    ConcentrationPatch: {
+      name?: string;
+      description?: string | null;
+      requiredCredits?: number;
+      courseIds?: string[];
+    };
+    ElectiveProposalInput: {
+      curriculumId: string;
+      groupId: string;
+      courseId?: string;
+      name?: string | null;
+      code?: string | null;
+      note?: string | null;
+    };
+    ElectiveProposal: {
+      id: string;
+      /** @enum {string} */
+      status: "pending" | "accepted" | "rejected";
+      note: string | null;
+      reviewNote: string | null;
+      createdAt: string;
+      reviewedAt: string | null;
+      course: {
+        id: string | null;
+        code: string | null;
+        name: string;
+      };
+      group: {
+        id: string;
+        name: string;
+      };
+      curriculum: {
+        id: string;
+        name: string;
+        slug: string;
+        program: {
+          slug: string;
+          name: string;
+        };
+        university: {
+          slug: string;
+          name: string;
+          shortName: string | null;
+        };
+      };
+      proposer: {
+        name: string;
+        username: string | null;
+      } | null;
+    };
+    ElectiveProposalRejection: {
+      reason: string;
     };
     ResourceList: {
       likes: number;
@@ -1264,6 +1733,7 @@ export interface components {
       period: string | null;
       /** @default 1 */
       enrollment: number;
+      chosenCourseId?: string | null;
     };
   };
   responses: never;
@@ -1530,6 +2000,119 @@ export interface operations {
       };
     };
   };
+  TeamController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TeamList"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TeamController_history: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TeamHistory"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TeamController_search: {
+    parameters: {
+      query: {
+        /** @description Correo, usuario o nombre (mínimo 3 caracteres) */
+        query: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserSearch"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TeamController_change: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RoleChangeBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoleChangeResult"];
+        };
+      };
+      /** @description Solo admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   ExplorerController_search: {
     parameters: {
       query: {
@@ -1568,6 +2151,29 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["UniversityList"];
+        };
+      };
+    };
+  };
+  ExplorerController_searchCourses: {
+    parameters: {
+      query: {
+        query: string;
+      };
+      header?: never;
+      path: {
+        university: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UniversityCourseSearch"];
         };
       };
     };
@@ -1646,7 +2252,7 @@ export interface operations {
           "application/json": components["schemas"]["CountryList"];
         };
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1672,7 +2278,7 @@ export interface operations {
           "application/json": components["schemas"]["UniversityList"];
         };
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1702,7 +2308,7 @@ export interface operations {
           "application/json": components["schemas"]["Created"];
         };
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1734,7 +2340,7 @@ export interface operations {
           "application/json": components["schemas"]["Created"];
         };
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1766,7 +2372,7 @@ export interface operations {
           "application/json": components["schemas"]["Created"];
         };
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1794,7 +2400,7 @@ export interface operations {
           "application/json": components["schemas"]["CurriculumView"];
         };
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1824,7 +2430,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1856,7 +2462,7 @@ export interface operations {
           "application/json": components["schemas"]["EntryCreated"];
         };
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1883,7 +2489,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1914,7 +2520,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1945,7 +2551,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -1973,7 +2579,7 @@ export interface operations {
           "application/json": components["schemas"]["CourseView"];
         };
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2003,7 +2609,467 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Solo admins */
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_searchCourses: {
+    parameters: {
+      query: {
+        query: string;
+      };
+      header?: never;
+      path: {
+        university: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UniversityCourseSearch"];
+        };
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_addGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ElectiveGroupInput"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedId"];
+        };
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_removeGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_updateGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ElectiveGroupPatch"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_assignGroup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AssignElectiveGroup"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_addOption: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ElectiveOptionInput"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ElectiveOptionCreated"];
+        };
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_removeOption: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        groupId: string;
+        optionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_updateOption: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        groupId: string;
+        optionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ElectiveOptionPatch"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_addConcentration: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConcentrationInput"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedId"];
+        };
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_removeConcentration: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        concentrationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  AdminAcademicController_updateConcentration: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        concentrationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConcentrationPatch"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Solo editores y admins */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ElectiveProposalsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ElectiveProposalInput"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedId"];
+        };
+      };
+    };
+  };
+  ElectiveProposalsController_mine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ElectiveProposal"][];
+        };
+      };
+    };
+  };
+  ElectiveProposalReviewController_list: {
+    parameters: {
+      query?: {
+        status?: "pending" | "accepted" | "rejected";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ElectiveProposal"][];
+        };
+      };
+      /** @description Requiere rol editor o admin */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ElectiveProposalReviewController_accept: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requiere rol editor o admin */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ElectiveProposalReviewController_reject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ElectiveProposalRejection"];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requiere rol editor o admin */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2677,6 +3743,7 @@ export interface operations {
             period: string | null;
             /** @default 1 */
             enrollment?: number;
+            chosenCourseId?: string | null;
           }[];
         };
       };

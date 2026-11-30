@@ -14,7 +14,7 @@ export default function EditCurriculumPage({
         href="/admin"
         className="text-sm text-muted-foreground hover:text-foreground"
       >
-        ← Administración
+        ← Catálogo
       </Link>
       <AdminGate>
         <CurriculumEditor params={params} />

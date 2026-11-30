@@ -70,6 +70,7 @@ export function CurriculumPlanner({
                 setStatus: plan.setStatus,
                 setPeriod: plan.setPeriod,
                 setEnrollment: plan.setEnrollment,
+                chooseCourse: plan.chooseCourse,
                 completeTerm: plan.completeTerm,
               }
             : undefined
@@ -470,6 +471,65 @@ function PlanOverview({
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
+      {curriculum.concentrations.length > 0 && (
+        <section
+          aria-labelledby="concentraciones"
+          className="flex flex-col gap-2 md:col-span-2"
+        >
+          <h2 id="concentraciones" className="font-semibold">
+            Concentraciones
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {curriculum.concentrations.map((concentration) => {
+              const done = concentration.courses.reduce((sum, course) => {
+                const required = curriculum.entries.find(
+                  (e) =>
+                    e.courseId === course.courseId &&
+                    entries[e.id]?.status === "completed",
+                );
+                const elective = curriculum.entries.find(
+                  (e) =>
+                    entries[e.id]?.chosenCourseId === course.courseId &&
+                    entries[e.id]?.status === "completed",
+                );
+                const option = curriculum.electiveGroups
+                  .flatMap((g) => g.options)
+                  .find((o) => o.courseId === course.courseId);
+                return (
+                  sum +
+                  (required
+                    ? (required.credits ?? 0)
+                    : elective
+                      ? (option?.credits ?? elective.credits ?? 0)
+                      : 0)
+                );
+              }, 0);
+              return (
+                <div
+                  key={concentration.id}
+                  className="rounded-lg border bg-card p-3 text-sm"
+                >
+                  <h3 className="font-medium">{concentration.name}</h3>
+                  {concentration.description && (
+                    <p className="text-muted-foreground">
+                      {concentration.description}
+                    </p>
+                  )}
+                  <p className="mt-1 text-success">
+                    {done} de {concentration.requiredCredits} créditos
+                    completados
+                  </p>
+                  <ul className="mt-2 list-disc pl-5 text-muted-foreground">
+                    {concentration.courses.map((course) => (
+                      <li key={course.courseId}>{course.name}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <section aria-labelledby="disponibles" className="flex flex-col gap-2">
         <h2 id="disponibles" className="font-semibold">
           Puedes llevar ahora

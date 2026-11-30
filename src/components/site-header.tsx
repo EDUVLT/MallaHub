@@ -1,13 +1,33 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { MallaHubLogo } from "@/components/brand/brand-mark";
 import { buttonVariants } from "@/components/ui/button";
+import { api } from "@/lib/api/client";
+import type { components } from "@/lib/api/schema";
 import { useSession } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const { data: session, isPending } = useSession();
+  const [profileRole, setProfileRole] = useState<{
+    userId: string;
+    role: components["schemas"]["MyProfile"]["role"];
+  } | null>(null);
+  const userId = session?.user.id;
+  const role =
+    profileRole && profileRole.userId === userId ? profileRole.role : null;
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    api.GET("/api/me").then(({ data }) => {
+      if (active && data) setProfileRole({ userId, role: data.role });
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   return (
     <header
@@ -23,6 +43,30 @@ export function SiteHeader() {
           <MallaHubLogo />
         </Link>
         <nav className="flex items-center gap-1 sm:gap-2">
+          {(role === "editor" || role === "admin") && (
+            <Link
+              href="/admin"
+              className={buttonVariants({
+                variant: "ghost",
+                size: "sm",
+                className: "tap hidden min-[450px]:inline-flex",
+              })}
+            >
+              Catálogo
+            </Link>
+          )}
+          {(role === "moderator" || role === "admin") && (
+            <Link
+              href="/moderacion"
+              className={buttonVariants({
+                variant: "ghost",
+                size: "sm",
+                className: "tap hidden sm:inline-flex",
+              })}
+            >
+              Moderación
+            </Link>
+          )}
           <Link
             href="/universidades"
             className={buttonVariants({

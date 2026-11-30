@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Política de privacidad"
       intro="Guardamos lo mínimo necesario para que MallaHub funcione. No vendemos tus datos, no mostramos publicidad y no usamos herramientas de rastreo."
-      updated="29 de noviembre de 2026"
+      updated="30 de noviembre de 2026"
       sections={SECTIONS}
       related={[
         ["/terminos", "Términos de uso"],
@@ -97,6 +97,15 @@ export default function PrivacyPage() {
             <td>Registrar quién aprobó, rechazó o retiró cada contenido.</td>
           </tr>
           <tr>
+            <td>
+              Cambios de rol del equipo: rol anterior y nuevo, fecha, quién hizo
+              el cambio y nota opcional
+            </td>
+            <td>
+              Controlar los permisos y conservar un historial de los cambios.
+            </td>
+          </tr>
+          <tr>
             <td>Plan de estudios, solo si activas la sincronización</td>
             <td>Mostrar tu avance en todos tus dispositivos.</td>
           </tr>
@@ -123,8 +132,9 @@ export default function PrivacyPage() {
         </li>
         <li>
           Solo si tocas <strong>Sincronizar con mi cuenta</strong> se guarda en
-          nuestro servidor: estado de cada curso, período y veces matriculado.
-          Puedes dejar de sincronizar cuando quieras y se borra de tu cuenta.
+          nuestro servidor: estado de cada curso, período, veces matriculado y
+          curso elegido para cada espacio electivo. Puedes dejar de sincronizar
+          cuando quieras y se borra de tu cuenta.
         </li>
         <li>
           El Excel del historial académico de UTEC{" "}
@@ -139,7 +149,9 @@ export default function PrivacyPage() {
         tu cuenta. Tu nombre, correo y nombre de usuario no se muestran a otros
         usuarios. Los moderadores ven quién subió cada aporte, si eres
         estudiante verificado y la evidencia del permiso del docente, solo para
-        revisarlo.
+        revisarlo. Si propones un curso electivo, el equipo que edita las mallas
+        ve tu nombre y nombre de usuario para revisar la propuesta; el curso
+        aceptado no muestra quién lo propuso.
       </p>
 
       <h2 id="cookies">5. Cookies y almacenamiento local</h2>
@@ -183,7 +195,9 @@ export default function PrivacyPage() {
         <li>
           Al eliminar tu cuenta se borran al instante tu perfil, sesiones,
           verificación y planes sincronizados. Los recursos que aportaste se
-          mantienen publicados sin vínculo con tu cuenta.
+          mantienen publicados sin vínculo con tu cuenta. El historial de
+          cambios de rol, incluida la nota opcional, permanece, pero se elimina
+          el vínculo con la cuenta borrada.
         </li>
         <li>
           Las copias de seguridad se conservan 14 días; después de ese plazo tus
