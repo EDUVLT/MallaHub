@@ -52,7 +52,7 @@ Que se vea qué bloquea a qué es el corazón del producto.
 
 | Flecha | Estilo |
 |---|---|
-| Prerrequisito (sin selección) | Tinta al 40 %, 1.5 px |
+| Prerrequisito (sin selección) | Tinta al 20 %, 1.25 px; las tarjetas mandan (fondo opaco, sombra suave) |
 | Lo que requiere el curso elegido | `highlight`, 2.5 px |
 | Cadena anterior | `highlight` al 55 % |
 | Lo que desbloquea | Tinta sólida, 2.5 px |

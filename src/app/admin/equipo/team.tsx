@@ -4,6 +4,8 @@ import { Search } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
+import { usePagination } from "@/components/ui/use-pagination";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { ROLE_LABEL } from "@/lib/role-labels";
@@ -45,6 +47,9 @@ export function Team() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const staffPaging = usePagination(staff, 10, "staff-title");
+  const resultPaging = usePagination(results, 10, "search-title", query);
+  const historyPaging = usePagination(history, 10, "history-title");
 
   const refresh = useCallback(async () => {
     const [teamResponse, historyResponse] = await Promise.all([
@@ -130,7 +135,11 @@ export function Team() {
         </output>
       )}
       <section aria-labelledby="staff-title" className="space-y-3">
-        <h2 id="staff-title" className="font-heading text-xl font-semibold">
+        <h2
+          id="staff-title"
+          tabIndex={-1}
+          className="font-heading text-xl font-semibold scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
           Personas con acceso
         </h2>
         <div className="grid gap-2">
@@ -139,7 +148,7 @@ export function Team() {
               No hay integrantes para mostrar.
             </p>
           )}
-          {staff.map((person) => (
+          {staffPaging.visibleItems.map((person) => (
             <div
               key={person.id}
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
@@ -171,9 +180,20 @@ export function Team() {
             </div>
           ))}
         </div>
+        <Pagination
+          label="personas con acceso"
+          page={staffPaging.page}
+          total={staff.length}
+          pageSize={10}
+          onPageChange={staffPaging.setPage}
+        />
       </section>
       <section aria-labelledby="search-title" className="space-y-3">
-        <h2 id="search-title" className="font-heading text-xl font-semibold">
+        <h2
+          id="search-title"
+          tabIndex={-1}
+          className="font-heading text-xl font-semibold scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
           Buscar una cuenta
         </h2>
         <form onSubmit={search} className="flex flex-col gap-2 sm:flex-row">
@@ -197,7 +217,7 @@ export function Team() {
             No hay resultados para mostrar.
           </p>
         )}
-        {results.map((person) => (
+        {resultPaging.visibleItems.map((person) => (
           <div
             key={person.id}
             className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card p-3 text-sm"
@@ -213,6 +233,13 @@ export function Team() {
             </span>
           </div>
         ))}
+        <Pagination
+          label="resultados de cuentas"
+          page={resultPaging.page}
+          total={results.length}
+          pageSize={10}
+          onPageChange={resultPaging.setPage}
+        />
       </section>
       {selected && (
         <section
@@ -294,7 +321,11 @@ export function Team() {
         </section>
       )}
       <section aria-labelledby="history-title" className="space-y-3">
-        <h2 id="history-title" className="font-heading text-xl font-semibold">
+        <h2
+          id="history-title"
+          tabIndex={-1}
+          className="font-heading text-xl font-semibold scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
           Historial de roles
         </h2>
         {history.length === 0 && (
@@ -303,7 +334,7 @@ export function Team() {
           </p>
         )}
         <ol className="space-y-2">
-          {history.map((entry) => (
+          {historyPaging.visibleItems.map((entry) => (
             <li
               key={entry.id}
               className="rounded-lg border border-border bg-card p-3 text-sm"
@@ -322,6 +353,13 @@ export function Team() {
             </li>
           ))}
         </ol>
+        <Pagination
+          label="historial de roles"
+          page={historyPaging.page}
+          total={history.length}
+          pageSize={10}
+          onPageChange={historyPaging.setPage}
+        />
       </section>
     </div>
   );

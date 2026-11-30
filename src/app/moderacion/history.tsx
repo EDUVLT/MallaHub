@@ -3,6 +3,8 @@
 import { CircleCheck, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
+import { usePagination } from "@/components/ui/use-pagination";
 import { apiErrorMessage } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import {
@@ -20,6 +22,7 @@ export function History({ onChange }: { onChange: () => void }) {
   const [items, setItems] = useState<HistoryEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [error, setError] = useState("");
+  const paging = usePagination(items ?? [], 10, "history-list");
 
   const load = useCallback(() => {
     api.GET("/api/moderation/history").then(({ data }) => {
@@ -73,8 +76,12 @@ export function History({ onChange }: { onChange: () => void }) {
           {error}
         </p>
       )}
-      <ol className="flex flex-col divide-y rounded-lg border bg-card">
-        {items.map((e) => (
+      <ol
+        id="history-list"
+        tabIndex={-1}
+        className="flex flex-col divide-y rounded-lg border bg-card scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        {paging.visibleItems.map((e) => (
           <li
             key={e.id}
             className="flex flex-col gap-1 p-3 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-4"
@@ -110,6 +117,13 @@ export function History({ onChange }: { onChange: () => void }) {
           </li>
         ))}
       </ol>
+      <Pagination
+        label="historial"
+        page={paging.page}
+        total={items.length}
+        pageSize={10}
+        onPageChange={paging.setPage}
+      />
     </>
   );
 }

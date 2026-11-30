@@ -134,9 +134,16 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
       <CourseResources
         courseId={id}
         kind={typeof query.tipo === "string" ? query.tipo : undefined}
+        page={query.pagina}
+        discussionsPage={query.debates}
       />
 
-      <CourseDiscussions courseId={id} />
+      <CourseDiscussions
+        courseId={id}
+        page={query.debates}
+        resourcePage={query.pagina}
+        kind={typeof query.tipo === "string" ? query.tipo : undefined}
+      />
     </>
   );
 }

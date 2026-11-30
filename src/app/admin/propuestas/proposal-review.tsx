@@ -8,11 +8,13 @@ import {
   ProposalStatusBadge,
 } from "@/components/electives/proposal-status";
 import { buttonVariants } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
 import {
   Skeleton,
   SkeletonCard,
   SkeletonRegion,
 } from "@/components/ui/skeleton";
+import { usePagination } from "@/components/ui/use-pagination";
 import { apiErrorMessage } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
@@ -30,6 +32,7 @@ export function ProposalReview() {
   const [status, setStatus] = useState<Status>("pending");
   const [items, setItems] = useState<ElectiveProposal[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const paging = usePagination(items ?? [], 10, "proposal-list", status);
 
   const load = useCallback(async (which: Status) => {
     setItems(null);
@@ -94,13 +97,24 @@ export function ProposalReview() {
             : "No hay propuestas en este estado."}
         </p>
       )}
-      <ul className="flex flex-col gap-3">
-        {items?.map((p) => (
+      <ul
+        id="proposal-list"
+        tabIndex={-1}
+        className="flex flex-col gap-3 scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        {paging.visibleItems.map((p) => (
           <li key={p.id}>
             <ProposalCard proposal={p} onReviewed={() => load(status)} />
           </li>
         ))}
       </ul>
+      <Pagination
+        label="propuestas"
+        page={paging.page}
+        total={items?.length ?? 0}
+        pageSize={10}
+        onPageChange={paging.setPage}
+      />
     </div>
   );
 }

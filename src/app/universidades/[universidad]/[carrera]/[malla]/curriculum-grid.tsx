@@ -255,7 +255,7 @@ export function CurriculumGrid({
                         ? "stroke-[2.5]"
                         : role
                           ? "stroke-2"
-                          : "stroke-[1.5]",
+                          : "stroke-[1.25]",
                       selected && !role && "opacity-15",
                     )}
                   />
@@ -489,7 +489,8 @@ function edgeRole(
  * Tinta = lo que desbloquea. El azul queda solo para el estado «En curso».
  */
 const EDGE_STROKE = {
-  base: "stroke-foreground/40",
+  // Sin selección las flechas son contexto: las tarjetas mandan.
+  base: "stroke-foreground/20",
   requires: "stroke-highlight",
   chain: "stroke-highlight/55",
   unlocks: "stroke-foreground",
@@ -497,7 +498,7 @@ const EDGE_STROKE = {
 } as const;
 
 const EDGE_FILL = {
-  base: "fill-foreground/45",
+  base: "fill-foreground/30",
   requires: "fill-highlight",
   chain: "fill-highlight/55",
   unlocks: "fill-foreground",
@@ -633,11 +634,14 @@ function CourseNode({
       aria-label={accessibleName}
       title={entry.name}
       className={cn(
-        "flex min-h-18 flex-col justify-between gap-1 rounded-lg border bg-card p-2 text-left text-xs shadow-xs outline-none transition-[opacity,colors] hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/60 motion-reduce:transition-none",
+        // Fondos siempre opacos: las flechas pasan por detrás y no deben verse a través de la tarjeta.
+        "flex min-h-18 flex-col justify-between gap-1 rounded-lg border border-foreground/15 bg-card p-2 text-left text-xs shadow-sm shadow-foreground/5 outline-none transition-[opacity,colors] hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/60 motion-reduce:transition-none",
         entry.isSlot && "border-dashed bg-muted",
         // Bloqueado: apagado y con borde punteado, pero legible (no es lo mismo que atenuado).
-        locked && "border-dashed border-foreground/25 bg-muted/70",
-        done && "border-success/60 bg-success/10",
+        locked &&
+          "border-dashed border-foreground/25 bg-[color-mix(in_oklab,var(--muted)_70%,var(--background))]",
+        done &&
+          "border-success/60 bg-[color-mix(in_oklab,var(--success)_10%,var(--card))]",
         progress?.status === "in_progress" && "border-info/70",
         progress?.status === "failed" && "border-destructive/60",
         role && NODE_STYLE[role],

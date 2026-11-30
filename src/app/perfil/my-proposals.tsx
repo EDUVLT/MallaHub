@@ -8,11 +8,13 @@ import {
   type ElectiveProposal,
   ProposalStatusBadge,
 } from "@/components/electives/proposal-status";
+import { Pagination } from "@/components/ui/pagination";
 import {
   Skeleton,
   SkeletonCard,
   SkeletonRegion,
 } from "@/components/ui/skeleton";
+import { usePagination } from "@/components/ui/use-pagination";
 import { api } from "@/lib/api/client";
 
 /** Cursos electivos que propuse y en qué quedaron. */
@@ -22,6 +24,7 @@ export function MyProposals({
   onCount?: (count: number) => void;
 }) {
   const [items, setItems] = useState<ElectiveProposal[] | null>(null);
+  const paging = usePagination(items ?? [], 5, "mis-propuestas");
 
   useEffect(() => {
     api.GET("/api/academic/elective-proposals/mine").then(({ data }) => {
@@ -53,7 +56,11 @@ export function MyProposals({
       aria-labelledby="mis-propuestas"
       className="flex flex-col gap-3 rounded-lg border bg-card p-4"
     >
-      <h2 id="mis-propuestas" className="flex justify-between font-semibold">
+      <h2
+        id="mis-propuestas"
+        tabIndex={-1}
+        className="flex justify-between font-semibold scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
         Mis propuestas{" "}
         <span className="text-sm tabular-nums text-muted-foreground">
           {items.length}
@@ -72,7 +79,7 @@ export function MyProposals({
         </div>
       )}
       <ul className="flex flex-col gap-3">
-        {items.map((p) => (
+        {paging.visibleItems.map((p) => (
           <li key={p.id} className="rounded-lg border bg-card p-3 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-medium">
@@ -99,6 +106,13 @@ export function MyProposals({
           </li>
         ))}
       </ul>
+      <Pagination
+        label="mis propuestas"
+        page={paging.page}
+        total={items.length}
+        pageSize={5}
+        onPageChange={paging.setPage}
+      />
     </section>
   );
 }

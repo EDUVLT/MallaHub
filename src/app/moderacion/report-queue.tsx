@@ -4,6 +4,8 @@ import { CircleCheck, Mail } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
+import { usePagination } from "@/components/ui/use-pagination";
 import { apiErrorMessage } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import {
@@ -20,6 +22,7 @@ import {
 export function ReportQueue({ onChange }: { onChange: () => void }) {
   const [items, setItems] = useState<OpenReport[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const paging = usePagination(items ?? [], 10, "report-list");
 
   const load = useCallback(() => {
     api.GET("/api/moderation/reports").then(({ data }) => {
@@ -47,20 +50,33 @@ export function ReportQueue({ onChange }: { onChange: () => void }) {
   }
 
   return (
-    <ul className="flex flex-col gap-4">
-      {items.map((r) => (
-        <li key={r.id}>
-          <ReportItem
-            report={r}
-            onDone={() => {
-              // Resolver uno cierra también los demás sobre lo mismo.
-              load();
-              onChange();
-            }}
-          />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul
+        id="report-list"
+        tabIndex={-1}
+        className="flex flex-col gap-4 scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        {paging.visibleItems.map((r) => (
+          <li key={r.id}>
+            <ReportItem
+              report={r}
+              onDone={() => {
+                // Resolver uno cierra también los demás sobre lo mismo.
+                load();
+                onChange();
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+      <Pagination
+        label="reportes"
+        page={paging.page}
+        total={items.length}
+        pageSize={10}
+        onPageChange={paging.setPage}
+      />
+    </>
   );
 }
 

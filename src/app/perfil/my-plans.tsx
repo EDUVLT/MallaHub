@@ -3,11 +3,13 @@
 import { CloudCheck, HardDrive, Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Pagination } from "@/components/ui/pagination";
 import {
   Skeleton,
   SkeletonCard,
   SkeletonRegion,
 } from "@/components/ui/skeleton";
+import { usePagination } from "@/components/ui/use-pagination";
 import { api } from "@/lib/api/client";
 import { countStatus, type MyPlans as SyncedPlans } from "@/lib/planner/plan";
 import { listLocalPlans } from "@/lib/planner/storage";
@@ -29,6 +31,7 @@ interface Row {
  */
 export function MyPlans({ onCount }: { onCount?: (count: number) => void }) {
   const [rows, setRows] = useState<Row[] | null>(null);
+  const paging = usePagination(rows ?? [], 5, "mis-planes");
 
   useEffect(() => {
     api.GET("/api/planner/plans").then(({ data }) => {
@@ -55,7 +58,11 @@ export function MyPlans({ onCount }: { onCount?: (count: number) => void }) {
       aria-labelledby="mis-planes"
       className="flex flex-col gap-3 rounded-lg border bg-card p-4"
     >
-      <h2 id="mis-planes" className="flex justify-between font-semibold">
+      <h2
+        id="mis-planes"
+        tabIndex={-1}
+        className="flex justify-between font-semibold scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
         Mis planes{" "}
         <span className="text-sm tabular-nums text-muted-foreground">
           {rows?.length ?? "…"}
@@ -86,7 +93,7 @@ export function MyPlans({ onCount }: { onCount?: (count: number) => void }) {
         </div>
       )}
       <ul className="flex flex-col gap-2">
-        {rows?.map((r) => (
+        {paging.visibleItems.map((r) => (
           <li key={r.curriculumId}>
             <Link
               href={r.path}
@@ -122,6 +129,13 @@ export function MyPlans({ onCount }: { onCount?: (count: number) => void }) {
           </li>
         ))}
       </ul>
+      <Pagination
+        label="mis planes"
+        page={paging.page}
+        total={rows?.length ?? 0}
+        pageSize={5}
+        onPageChange={paging.setPage}
+      />
     </section>
   );
 }

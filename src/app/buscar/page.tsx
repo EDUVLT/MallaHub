@@ -5,6 +5,7 @@ import { OriginBadge } from "@/components/brand/curriculum-badges";
 import { MissingCurriculum } from "@/components/missing-curriculum";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { SearchForm } from "@/components/search-form";
+import { Pagination, pageFrom } from "@/components/ui/pagination";
 import { curriculumHref } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
 
@@ -30,7 +31,8 @@ const first = (v: string | string[] | undefined) =>
 async function Results({
   searchParams,
 }: Pick<PageProps<"/buscar">, "searchParams">) {
-  const q = first((await searchParams).q);
+  const params = await searchParams;
+  const q = first(params.q);
   if (q.length < 2) {
     return (
       <>
@@ -59,19 +61,35 @@ async function Results({
 
   const total =
     data.universities.length + data.programs.length + data.courses.length;
+  const page = pageFrom(params.pagina, total, 20);
+  const start = (page - 1) * 20;
+  const end = page * 20;
+  const courses = data.courses.slice(start, end);
+  const programs = data.programs.slice(
+    Math.max(0, start - data.courses.length),
+    Math.max(0, end - data.courses.length),
+  );
+  const universities = data.universities.slice(
+    Math.max(0, start - data.courses.length - data.programs.length),
+    Math.max(0, end - data.courses.length - data.programs.length),
+  );
   return (
     <>
       <SearchForm defaultValue={q} />
-      <p className="text-sm text-muted-foreground" aria-live="polite">
+      <p
+        id="resultados"
+        className="scroll-mt-20 text-sm text-muted-foreground"
+        aria-live="polite"
+      >
         {total === 0
           ? `Sin resultados para «${q}» en mallas publicadas.`
           : `${total} resultado${total === 1 ? "" : "s"} para «${q}».`}
       </p>
       {data.programs.length === 0 && <MissingCurriculum query={q} />}
 
-      {data.courses.length > 0 && (
+      {courses.length > 0 && (
         <Group title="Cursos">
-          {data.courses.map((c) => (
+          {courses.map((c) => (
             <Item
               key={c.id}
               href={`/cursos/${c.id}`}
@@ -83,9 +101,9 @@ async function Results({
         </Group>
       )}
 
-      {data.programs.length > 0 && (
+      {programs.length > 0 && (
         <Group title="Carreras">
-          {data.programs.map((p) => (
+          {programs.map((p) => (
             <Item
               key={`${p.university.slug}/${p.slug}`}
               href={curriculumHref(
@@ -104,18 +122,27 @@ async function Results({
         </Group>
       )}
 
-      {data.universities.length > 0 && (
+      {universities.length > 0 && (
         <Group title="Universidades">
-          {data.universities.map((u) => (
+          {universities.map((u) => (
             <Item
               key={u.slug}
-              href={`/universidades#${u.slug}`}
+              href={`/universidades?universidad=${encodeURIComponent(u.slug)}#${u.slug}`}
               title={u.shortName ?? u.name}
               meta={[u.shortName ? u.name : null, u.country.name]}
             />
           ))}
         </Group>
       )}
+      <Pagination
+        label="resultados de búsqueda"
+        page={page}
+        total={total}
+        pageSize={20}
+        hrefFor={(next) =>
+          `/buscar?q=${encodeURIComponent(q)}&pagina=${next}#resultados`
+        }
+      />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { MessageSquare, MessageSquarePlus } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { Pagination, pageFrom } from "@/components/ui/pagination";
 import {
   fullDate,
   repliesLabel,
@@ -11,12 +12,32 @@ import { serverApi } from "@/lib/api/server";
 import { cn } from "@/lib/utils";
 
 /** Debates del curso: temas publicados, los más activos primero. */
-export async function CourseDiscussions({ courseId }: { courseId: string }) {
+export async function CourseDiscussions({
+  courseId,
+  page,
+  resourcePage,
+  kind,
+}: {
+  courseId: string;
+  page?: string | string[];
+  resourcePage?: string | string[];
+  kind?: string;
+}) {
   const api = await serverApi();
   const { data, error } = await api.GET("/api/discussions", {
     params: { query: { courseId } },
   });
   const threads = data ?? [];
+  const currentPage = pageFrom(page, threads.length, 10);
+  const resourceQuery = new URLSearchParams();
+  if (kind) resourceQuery.set("tipo", kind);
+  if (typeof resourcePage === "string" && /^[1-9]\d*$/.test(resourcePage))
+    resourceQuery.set("pagina", resourcePage);
+  const hrefFor = (next: number) => {
+    const query = new URLSearchParams(resourceQuery);
+    query.set("debates", String(next));
+    return `/cursos/${courseId}?${query}#debates`;
+  };
 
   return (
     <section aria-labelledby="debates" className="flex flex-col gap-4">
@@ -50,7 +71,7 @@ export async function CourseDiscussions({ courseId }: { courseId: string }) {
         </p>
       ) : (
         <ul className="flex flex-col divide-y rounded-lg border bg-card">
-          {threads.map((t) => (
+          {threads.slice((currentPage - 1) * 10, currentPage * 10).map((t) => (
             <li key={t.id}>
               <Link
                 href={threadHref(courseId, t.id)}
@@ -82,6 +103,15 @@ export async function CourseDiscussions({ courseId }: { courseId: string }) {
             </li>
           ))}
         </ul>
+      )}
+      {!error && (
+        <Pagination
+          label="debates"
+          page={currentPage}
+          total={threads.length}
+          pageSize={10}
+          hrefFor={hrefFor}
+        />
       )}
     </section>
   );

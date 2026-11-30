@@ -7,11 +7,13 @@ import {
   ResourceCard,
   ResourceStatusBadge,
 } from "@/components/resources/resource-card";
+import { Pagination } from "@/components/ui/pagination";
 import {
   Skeleton,
   SkeletonCard,
   SkeletonRegion,
 } from "@/components/ui/skeleton";
+import { usePagination } from "@/components/ui/use-pagination";
 import { api } from "@/lib/api/client";
 import type { MyResource } from "@/lib/api/resources";
 
@@ -23,6 +25,7 @@ export function MyContributions({
 }) {
   const [items, setItems] = useState<MyResource[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const paging = usePagination(items ?? [], 5, "mis-aportes");
 
   useEffect(() => {
     api.GET("/api/resources/mine").then(({ data }) => {
@@ -38,7 +41,11 @@ export function MyContributions({
       aria-labelledby="mis-aportes"
       className="flex flex-col gap-3 rounded-lg border bg-card p-4"
     >
-      <h2 id="mis-aportes" className="flex justify-between font-semibold">
+      <h2
+        id="mis-aportes"
+        tabIndex={-1}
+        className="flex justify-between font-semibold scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
         Mis aportes{" "}
         <span className="text-sm tabular-nums text-muted-foreground">
           {items?.length ?? "…"}
@@ -76,7 +83,7 @@ export function MyContributions({
         </div>
       )}
       <ul className="flex flex-col gap-3">
-        {items?.map((r) => (
+        {paging.visibleItems.map((r) => (
           <li key={r.id}>
             <ResourceCard
               resource={r}
@@ -106,6 +113,13 @@ export function MyContributions({
           </li>
         ))}
       </ul>
+      <Pagination
+        label="mis aportes"
+        page={paging.page}
+        total={items?.length ?? 0}
+        pageSize={5}
+        onPageChange={paging.setPage}
+      />
     </section>
   );
 }

@@ -12,11 +12,13 @@ import {
 import { OriginBadge, StatusBadge } from "@/components/brand/curriculum-badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import {
   Skeleton,
   SkeletonCard,
   SkeletonRegion,
 } from "@/components/ui/skeleton";
+import { usePagination } from "@/components/ui/use-pagination";
 import { apiErrorMessage, type UniversityList } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import { numberOrNull, selectClass, textOrNull } from "./admin-gate";
@@ -60,6 +62,17 @@ export function Catalog() {
     [],
   );
   const [query, setQuery] = useState("");
+  const filtered = (universities ?? []).filter((u) =>
+    `${u.name} ${u.shortName ?? ""}`
+      .toLocaleLowerCase()
+      .includes(query.trim().toLocaleLowerCase()),
+  );
+  const paging = usePagination(
+    filtered,
+    10,
+    "catalog-list",
+    query.trim().toLocaleLowerCase(),
+  );
 
   const reload = useCallback(async () => {
     const { data } = await api.GET("/api/admin/academic/universities");
@@ -93,13 +106,12 @@ export function Catalog() {
     );
   }
 
-  const filtered = universities.filter((u) =>
-    `${u.name} ${u.shortName ?? ""}`
-      .toLocaleLowerCase()
-      .includes(query.trim().toLocaleLowerCase()),
-  );
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      id="catalog-list"
+      tabIndex={-1}
+      className="flex flex-col gap-3 scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
         <Input
           type="search"
@@ -162,7 +174,7 @@ export function Catalog() {
             : "Todavía no hay universidades en el catálogo."}
         </p>
       )}
-      {filtered.map((u) => (
+      {paging.visibleItems.map((u) => (
         <details
           key={u.id}
           open={query.trim() !== "" && filtered.length === 1}
@@ -288,6 +300,13 @@ export function Catalog() {
           </div>
         </details>
       ))}
+      <Pagination
+        label="universidades del catálogo"
+        page={paging.page}
+        total={filtered.length}
+        pageSize={10}
+        onPageChange={paging.setPage}
+      />
     </div>
   );
 }

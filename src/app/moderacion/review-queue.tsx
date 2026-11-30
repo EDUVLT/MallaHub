@@ -9,6 +9,8 @@ import {
 } from "@/components/resources/resource-card";
 import { ResourcePreview } from "@/components/resources/resource-preview";
 import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
+import { usePagination } from "@/components/ui/use-pagination";
 import { apiErrorMessage } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 import {
@@ -21,6 +23,7 @@ import {
 export function ReviewQueue({ onChange }: { onChange?: () => void }) {
   const [items, setItems] = useState<ReviewItem[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const paging = usePagination(items ?? [], 10, "review-list");
 
   const load = useCallback(() => {
     api.GET("/api/moderation/resources").then(({ data }) => {
@@ -52,8 +55,12 @@ export function ReviewQueue({ onChange }: { onChange?: () => void }) {
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {items.length === 1 ? "1 pendiente" : `${items.length} pendientes`}
       </p>
-      <ul className="flex flex-col gap-4">
-        {items.map((r) => (
+      <ul
+        id="review-list"
+        tabIndex={-1}
+        className="flex flex-col gap-4 scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        {paging.visibleItems.map((r) => (
           <li key={r.id}>
             <Reviewable
               item={r}
@@ -65,6 +72,13 @@ export function ReviewQueue({ onChange }: { onChange?: () => void }) {
           </li>
         ))}
       </ul>
+      <Pagination
+        label="recursos pendientes"
+        page={paging.page}
+        total={items.length}
+        pageSize={10}
+        onPageChange={paging.setPage}
+      />
     </>
   );
 }

@@ -4,7 +4,9 @@ import { ArrowRight, GitMerge, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import { Skeleton, SkeletonRegion } from "@/components/ui/skeleton";
+import { usePagination } from "@/components/ui/use-pagination";
 import { apiErrorMessage, type UniversityList } from "@/lib/api/academic";
 import { api } from "@/lib/api/client";
 
@@ -253,6 +255,12 @@ function CoursePicker({
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Course[]>([]);
   const [loading, setLoading] = useState(false);
+  const paging = usePagination(
+    results,
+    10,
+    `merge-results-${title.replaceAll(" ", "-")}`,
+    query,
+  );
   async function search() {
     if (query.trim().length < 2) return;
     setLoading(true);
@@ -308,7 +316,11 @@ function CoursePicker({
           </button>
         </p>
       )}
-      <ul className="max-h-48 space-y-1 overflow-y-auto">
+      <ul
+        id={`merge-results-${title.replaceAll(" ", "-")}`}
+        tabIndex={-1}
+        className="max-h-48 space-y-1 overflow-y-auto scroll-mt-20 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
         {loading && (
           <li>
             <SkeletonRegion
@@ -326,7 +338,7 @@ function CoursePicker({
           </li>
         )}
         {!loading &&
-          results.map((course) => (
+          paging.visibleItems.map((course) => (
             <li key={course.id}>
               <button
                 type="button"
@@ -339,6 +351,15 @@ function CoursePicker({
             </li>
           ))}
       </ul>
+      {!loading && (
+        <Pagination
+          label={`resultados de ${title.toLowerCase()}`}
+          page={paging.page}
+          total={results.length}
+          pageSize={10}
+          onPageChange={paging.setPage}
+        />
+      )}
     </fieldset>
   );
 }
