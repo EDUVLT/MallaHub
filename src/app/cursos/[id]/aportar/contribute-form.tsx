@@ -1,5 +1,6 @@
 "use client";
 
+import { Link2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
@@ -31,7 +32,12 @@ import {
 } from "@/lib/api/resources";
 import { cn } from "@/lib/utils";
 
-const FILE_KINDS = KINDS.filter((k) => k !== "link");
+/** Un archivo se aloja en MallaHub; un enlace abre el recurso donde ya está publicado. */
+const DELIVERY = {
+  file: { label: "Subir un archivo", Icon: Upload },
+  link: { label: "Pegar un enlace", Icon: Link2 },
+} as const;
+type Delivery = keyof typeof DELIVERY;
 
 const AUTHORSHIP: Record<
   Exclude<Authorship, "external">,
@@ -70,6 +76,7 @@ export function ContributeForm({ courseId }: { courseId: string }) {
   const router = useRouter();
   const [access, setAccess] = useState<Access>("loading");
   const [kind, setKind] = useState<ResourceKind>("notes");
+  const [delivery, setDelivery] = useState<Delivery>("file");
   const [authorship, setAuthorship] =
     useState<Exclude<Authorship, "external">>("own");
   const [file, setFile] = useState<File | null>(null);
@@ -88,7 +95,7 @@ export function ContributeForm({ courseId }: { courseId: string }) {
     });
   }, []);
 
-  const isLink = kind === "link";
+  const isLink = delivery === "link";
   const options = authorshipsFor(kind);
   const who: Exclude<Authorship, "external"> = (
     options as readonly string[]
@@ -243,13 +250,47 @@ export function ContributeForm({ courseId }: { courseId: string }) {
             onChange={(e) => onKind(e.target.value as ResourceKind)}
             className={cn(inputClass, "h-10")}
           >
-            {[...FILE_KINDS, "link" as const].map((k) => (
+            {KINDS.map((k) => (
               <option key={k} value={k}>
-                {k === "link" ? "Enlace a un recurso externo" : KIND_LABEL[k]}
+                {KIND_LABEL[k]}
               </option>
             ))}
           </select>
         </Field>
+
+        <FieldSet>
+          <FieldLegend variant="label">¿Cómo lo compartes?</FieldLegend>
+          <div className="grid grid-cols-2 gap-2">
+            {(Object.keys(DELIVERY) as Delivery[]).map((d) => {
+              const { label, Icon } = DELIVERY[d];
+              return (
+                <label
+                  key={d}
+                  className={cn(
+                    "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                    delivery === d
+                      ? "border-foreground bg-muted/50"
+                      : "text-muted-foreground hover:bg-muted/40",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="delivery"
+                    value={d}
+                    checked={delivery === d}
+                    onChange={() => {
+                      setDelivery(d);
+                      setError("");
+                    }}
+                    className="sr-only"
+                  />
+                  <Icon aria-hidden className="size-4" />
+                  {label}
+                </label>
+              );
+            })}
+          </div>
+        </FieldSet>
 
         <Field>
           <FieldLabel htmlFor="title">Título</FieldLabel>
@@ -260,7 +301,7 @@ export function ContributeForm({ courseId }: { courseId: string }) {
             minLength={3}
             maxLength={160}
             placeholder={
-              isLink ? "Visualizador de algoritmos" : "Semana 3: recursión"
+              isLink ? "Clase grabada: árboles AVL" : "Semana 3: recursión"
             }
           />
         </Field>
@@ -277,8 +318,9 @@ export function ContributeForm({ courseId }: { courseId: string }) {
               placeholder="https://"
             />
             <FieldDescription>
-              Solo enlaces públicos (videos, simuladores, documentación). No se
-              suben copias de material ajeno.
+              Un video, un simulador, el sílabo en la web de la universidad o un
+              libro abierto. Que cualquiera pueda abrirlo sin pedir acceso, y
+              nunca una copia de material ajeno.
             </FieldDescription>
           </Field>
         ) : (

@@ -4,6 +4,7 @@ import { ReportButton } from "@/components/moderation/report-button";
 import {
   downloadHref,
   formatSize,
+  isLink,
   isPreviewable,
   KIND_LABEL,
   LICENSE_LABEL,
@@ -93,7 +94,7 @@ export function ResourceCard({
   reportable?: boolean;
 }) {
   const by = credit(r);
-  const isLink = r.kind === "link";
+  const link = isLink(r);
   return (
     <article className="flex flex-col gap-3 rounded-lg border bg-card p-4 text-sm sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1.5">
@@ -128,7 +129,7 @@ export function ResourceCard({
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         {actions ??
-          (isLink && r.url ? (
+          (link && r.url ? (
             <a
               href={r.url}
               target="_blank"

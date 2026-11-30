@@ -18,10 +18,16 @@ export const KIND_LABEL: Record<ResourceKind, string> = {
   exam: "Examen pasado",
   project: "Proyecto",
   bibliography: "Bibliografía",
-  link: "Enlace",
+  video: "Video",
+  tool: "Herramienta",
+  other: "Otro",
 };
 
 export const KINDS = Object.keys(KIND_LABEL) as ResourceKind[];
+
+/** Un enlace es cualquier tipo de recurso que vive fuera de MallaHub (sin archivo). */
+export const isLink = (r: Pick<ResourceSummary, "authorship">) =>
+  r.authorship === "external";
 
 export const LICENSE_LABEL: Record<License, string> = {
   "cc-by-4.0": "CC BY 4.0",

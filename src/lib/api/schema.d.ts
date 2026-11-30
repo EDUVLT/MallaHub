@@ -36,6 +36,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/health/ops": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["HealthController_ops"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/me": {
     parameters: {
       query?: never;
@@ -822,7 +838,9 @@ export interface components {
         | "exam"
         | "project"
         | "bibliography"
-        | "link";
+        | "video"
+        | "tool"
+        | "other";
       title: string;
       description: string | null;
       period: string | null;
@@ -868,7 +886,9 @@ export interface components {
         | "exam"
         | "project"
         | "bibliography"
-        | "link";
+        | "video"
+        | "tool"
+        | "other";
       title: string;
       description: string | null;
       period: string | null;
@@ -956,7 +976,9 @@ export interface components {
         | "exam"
         | "project"
         | "bibliography"
-        | "link";
+        | "video"
+        | "tool"
+        | "other";
       title: string;
       description: string | null;
       period: string | null;
@@ -1165,6 +1187,84 @@ export interface operations {
     parameters: {
       query?: never;
       header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The Health Check is successful */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /**
+             * @example ok
+             * @enum {unknown}
+             */
+            status?: "ok" | "degraded";
+            /** @example {} */
+            error?: unknown;
+            /**
+             * @example {
+             *       "database": {
+             *         "status": "up",
+             *         "responseTime": 12
+             *       }
+             *     }
+             */
+            details?: unknown;
+          } & components["schemas"]["TerminusHealthCheckResult"];
+        };
+      };
+      /** @description The Health Check is not successful */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /**
+             * @example error
+             * @enum {unknown}
+             */
+            status?: "error" | "shutting_down";
+            /**
+             * @example {
+             *       "redis": {
+             *         "status": "down",
+             *         "message": "Could not connect",
+             *         "responseTime": 3005
+             *       }
+             *     }
+             */
+            error?: unknown;
+            /**
+             * @example {
+             *       "database": {
+             *         "status": "up",
+             *         "responseTime": 12
+             *       },
+             *       "redis": {
+             *         "status": "down",
+             *         "message": "Could not connect",
+             *         "responseTime": 3005
+             *       }
+             *     }
+             */
+            details?: unknown;
+          } & components["schemas"]["TerminusHealthCheckResult"];
+        };
+      };
+    };
+  };
+  HealthController_ops: {
+    parameters: {
+      query?: never;
+      header: {
+        "x-monitor-token": string;
+      };
       path?: never;
       cookie?: never;
     };
@@ -1757,7 +1857,9 @@ export interface operations {
           | "exam"
           | "project"
           | "bibliography"
-          | "link";
+          | "video"
+          | "tool"
+          | "other";
         period?: string;
       };
       header?: never;
@@ -1796,7 +1898,9 @@ export interface operations {
             | "exam"
             | "project"
             | "bibliography"
-            | "link";
+            | "video"
+            | "tool"
+            | "other";
           title: string;
           description?: string | null;
           period?: string | null;
