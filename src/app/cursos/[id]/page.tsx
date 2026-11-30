@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EnrollmentTip, hasEnrollmentTip } from "@/components/enrollment-tip";
 import { ReportButton } from "@/components/moderation/report-button";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { curriculumHref, KIND_LABEL } from "@/lib/api/academic";
@@ -78,6 +79,10 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
           className="-ml-2 self-start"
         />
       </div>
+
+      {hasEnrollmentTip(data.university.slug) && (
+        <EnrollmentTip hint="Mira en qué secciones y horarios se dicta y arma tu semana en UTEC Horarios." />
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">En las mallas</h2>

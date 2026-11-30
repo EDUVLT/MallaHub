@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
+import { EnrollmentTip, hasEnrollmentTip } from "@/components/enrollment-tip";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import type { CurriculumView } from "@/lib/api/academic";
@@ -475,6 +476,10 @@ function PlanOverview({
         <p className="text-sm text-muted-foreground">
           Pendientes con todos sus prerrequisitos completados.
         </p>
+        {available.length > 0 &&
+          hasEnrollmentTip(curriculum.university.slug) && (
+            <EnrollmentTip hint="Con estos cursos, elige secciones y arma tu horario en UTEC Horarios." />
+          )}
         {available.length === 0 ? (
           <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
             {stats.completed === stats.total
