@@ -3,13 +3,35 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostMeta } from "@/components/discussions/post-meta";
+import { JsonLd } from "@/components/json-ld";
 import { ReportButton } from "@/components/moderation/report-button";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { repliesLabel } from "@/lib/api/discussions";
-import { serverApi } from "@/lib/api/server";
+import { getThread } from "@/lib/api/seo";
+import { clip, SITE_URL } from "@/lib/site";
 import { DeletePostButton, MineProvider, ReplyForm } from "./thread-client";
 
-export const metadata: Metadata = { title: "Debate · MallaHub" };
+export async function generateMetadata({
+  params,
+}: PageProps<"/cursos/[id]/debates/[hilo]">): Promise<Metadata> {
+  const { id, hilo } = await params;
+  const { data, response } = await getThread(hilo);
+  if (response.status === 404 || (data && data.course.id !== id)) notFound();
+  if (!data) return { title: "Debate" };
+  const description = clip(data.body, 155);
+  return {
+    title: data.title,
+    description,
+    alternates: { canonical: `/cursos/${id}/debates/${hilo}` },
+    openGraph: {
+      title: data.title,
+      description,
+      type: "article",
+      siteName: "MallaHub",
+      locale: "es_PE",
+    },
+  };
+}
 
 export default function ThreadPage({
   params,
@@ -27,10 +49,7 @@ async function Thread({
   params,
 }: Pick<PageProps<"/cursos/[id]/debates/[hilo]">, "params">) {
   const { id: courseId, hilo } = await params;
-  const api = await serverApi();
-  const { data: t, response } = await api.GET("/api/discussions/{id}", {
-    params: { path: { id: hilo } },
-  });
+  const { data: t, response } = await getThread(hilo);
   if (response.status === 404 || (t && t.course.id !== courseId)) notFound();
   if (!t) {
     return (
@@ -46,6 +65,16 @@ async function Thread({
       threadId={t.id}
       revision={t.replies.map((r) => `${r.id}:${r.status}`).join()}
     >
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "DiscussionForumPosting",
+          headline: t.title,
+          text: t.body,
+          datePublished: t.createdAt,
+          url: `${SITE_URL}/cursos/${courseId}/debates/${hilo}`,
+        }}
+      />
       <article aria-labelledby="tema" className="flex flex-col gap-4">
         <Link
           href={`/cursos/${courseId}#debates`}

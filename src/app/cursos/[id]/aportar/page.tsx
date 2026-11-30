@@ -4,7 +4,10 @@ import { LoadingSwap } from "@/components/motion/transitions";
 import { serverApi } from "@/lib/api/server";
 import { ContributeForm } from "./contribute-form";
 
-export const metadata = { title: "Aportar recurso · MallaHub" };
+export const metadata = {
+  robots: { index: false, follow: false },
+  title: "Aportar recurso",
+};
 
 export default function ContributePage({
   params,

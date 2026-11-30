@@ -3,9 +3,10 @@ import Link from "next/link";
 import { CONTACT_EMAIL, DocPage } from "@/components/doc-page";
 
 export const metadata: Metadata = {
-  title: "Política de privacidad · MallaHub",
+  alternates: { canonical: "/privacidad" },
+  title: "Política de privacidad",
   description:
-    "Qué datos guarda MallaHub, para qué, dónde y cómo ejercer tus derechos.",
+    "Conoce qué datos guarda MallaHub, cómo se usan y comparten, y cómo puedes ejercer tus derechos o eliminar tu cuenta.",
 };
 
 const SECTIONS: [string, string][] = [

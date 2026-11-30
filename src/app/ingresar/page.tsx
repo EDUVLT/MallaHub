@@ -3,7 +3,10 @@ import Link from "next/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignInForm } from "./sign-in-form";
 
-export const metadata: Metadata = { title: "Iniciar sesión · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Iniciar sesión",
+};
 
 export default function SignInPage() {
   return (

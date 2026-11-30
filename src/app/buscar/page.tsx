@@ -9,7 +9,10 @@ import { Pagination, pageFrom } from "@/components/ui/pagination";
 import { curriculumHref } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
 
-export const metadata: Metadata = { title: "Buscar · MallaHub" };
+export const metadata: Metadata = {
+  title: "Buscar",
+  robots: { index: false, follow: true },
+};
 
 export default function SearchPage({ searchParams }: PageProps<"/buscar">) {
   return (

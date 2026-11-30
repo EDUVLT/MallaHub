@@ -3,7 +3,10 @@ import Link from "next/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ResetPasswordForm } from "./reset-password-form";
 
-export const metadata: Metadata = { title: "Recuperar contraseña · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Recuperar contraseña",
+};
 
 export default function ResetPasswordPage() {
   return (

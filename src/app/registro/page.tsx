@@ -3,7 +3,10 @@ import Link from "next/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignUpForm } from "./sign-up-form";
 
-export const metadata: Metadata = { title: "Crear cuenta · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Crear cuenta",
+};
 
 export default function SignUpPage() {
   return (

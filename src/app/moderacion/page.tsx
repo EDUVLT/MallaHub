@@ -3,7 +3,10 @@ import { PanelShell } from "@/components/panel/panel-shell";
 import { AdminGate } from "../admin/admin-gate";
 import { ModerationPanel } from "./panel";
 
-export const metadata: Metadata = { title: "Moderación · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Moderación",
+};
 
 export default function ModerationPage() {
   return (

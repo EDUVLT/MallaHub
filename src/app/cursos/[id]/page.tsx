@@ -2,14 +2,52 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnrollmentTip, hasEnrollmentTip } from "@/components/enrollment-tip";
+import { JsonLd } from "@/components/json-ld";
 import { ReportButton } from "@/components/moderation/report-button";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { curriculumHref, KIND_LABEL } from "@/lib/api/academic";
-import { serverApi } from "@/lib/api/server";
+import { getCourse, getCourseCounts } from "@/lib/api/seo";
+import { clip, SITE_URL } from "@/lib/site";
 import { CourseDiscussions } from "./course-discussions";
 import { CourseResources } from "./course-resources";
 
-export const metadata = { title: "Curso · MallaHub" };
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps<"/cursos/[id]">) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const { data, response } = await getCourse(id);
+  if (response.status === 404) notFound();
+  if (!data) return { title: "Curso" };
+  const counts = await getCourseCounts(id);
+  const appearance = data.appearances.find(
+    (a) => a.curriculum.status === "published",
+  );
+  const title = `${data.code ? `${data.code} ` : ""}${data.name} · ${data.university.shortName ?? data.university.name}`;
+  // Las cifras van primero: son lo que distingue un curso de otro en el buscador.
+  const totals = [
+    counts.resources ? `${counts.resources} recursos` : "",
+    counts.discussions ? `${counts.discussions} debates` : "",
+  ].filter(Boolean);
+  const description = clip(
+    `${data.name} en ${data.university.name}.${totals.length ? ` ${totals.join(" y ")} de estudio.` : ""}${appearance ? ` Ciclo ${appearance.term}${appearance.credits != null ? `, ${appearance.credits} créditos` : ""}. Requiere: ${appearance.prerequisites.map((p) => p.name).join(", ") || "sin prerrequisitos"}.` : ""}`,
+  );
+  const page = Number(query.pagina);
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `/cursos/${id}${Number.isInteger(page) && page > 1 ? `?pagina=${page}` : ""}`,
+    },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: "MallaHub",
+      locale: "es_PE",
+    },
+  };
+}
 
 export default function CoursePage({
   params,
@@ -26,10 +64,7 @@ export default function CoursePage({
 
 async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const api = await serverApi();
-  const { data, response } = await api.GET("/api/academic/courses/{id}", {
-    params: { path: { id } },
-  });
+  const { data, response } = await getCourse(id);
   if (response.status === 404) notFound();
   if (!data) {
     return (
@@ -50,7 +85,65 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Universidades",
+              item: `${SITE_URL}/universidades`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: data.university.name,
+              item: `${SITE_URL}/universidades/${data.university.slug}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: data.name,
+              item: `${SITE_URL}/cursos/${id}`,
+            },
+          ],
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Course",
+          name: data.name,
+          ...(data.code ? { courseCode: data.code } : {}),
+          description:
+            data.description ??
+            `${data.name}, curso de ${data.university.name}.`,
+          provider: {
+            "@type": "CollegeOrUniversity",
+            name: data.university.name,
+          },
+          inLanguage: "es",
+        }}
+      />
       <div className="flex flex-col gap-1">
+        <nav
+          aria-label="Migas de pan"
+          className="text-sm text-muted-foreground"
+        >
+          <Link href="/universidades" className="underline underline-offset-4">
+            Universidades
+          </Link>{" "}
+          /{" "}
+          <Link
+            href={`/universidades/${data.university.slug}`}
+            className="underline underline-offset-4"
+          >
+            {data.university.shortName ?? data.university.name}
+          </Link>{" "}
+          / {data.name}
+        </nav>
         {from && (
           <Link
             href={curriculumHref(

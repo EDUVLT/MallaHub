@@ -3,7 +3,10 @@ import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { VerifyEmailForm } from "./verify-email-form";
 
-export const metadata: Metadata = { title: "Confirma tu correo · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Confirma tu correo",
+};
 
 export default function VerifyEmailPage() {
   return (

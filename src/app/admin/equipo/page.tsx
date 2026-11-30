@@ -3,7 +3,10 @@ import { PanelShell } from "@/components/panel/panel-shell";
 import { AdminGate } from "../admin-gate";
 import { Team } from "./team";
 
-export const metadata: Metadata = { title: "Equipo · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Equipo",
+};
 
 export default function TeamPage() {
   return (

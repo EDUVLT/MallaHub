@@ -4,7 +4,8 @@ import { AdminGate } from "../admin-gate";
 import { ProposalReview } from "./proposal-review";
 
 export const metadata: Metadata = {
-  title: "Propuestas de electivos · MallaHub",
+  robots: { index: false, follow: false },
+  title: "Propuestas de electivos",
 };
 
 export default function ProposalsPage() {

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Profile } from "./profile";
 
-export const metadata: Metadata = { title: "Mi perfil · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Mi perfil",
+};
 
 export default function ProfilePage() {
   return (

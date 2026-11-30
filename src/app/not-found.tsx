@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SearchForm } from "@/components/search-form";
 import { buttonVariants } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Página no encontrada · MallaHub" };
+export const metadata: Metadata = { title: "Página no encontrada" };
 
 /** 404 de todo el sitio, incluidas mallas, cursos y recursos que no existen o se retiraron. */
 export default function NotFound() {

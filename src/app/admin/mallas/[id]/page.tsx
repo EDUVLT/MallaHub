@@ -1,9 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { AdminGate } from "../../admin-gate";
 import { CurriculumEditor } from "./curriculum-editor";
 
-export const metadata: Metadata = { title: "Editar malla · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Editar malla",
+};
+
+// La ruta depende del id en tiempo de petición: este marcador lo declara para que los
+// metadatos heredados (imagen para compartir) no bloqueen el prerender del resto.
+async function Connection() {
+  await connection();
+  return null;
+}
 
 export default function EditCurriculumPage({
   params,
@@ -19,6 +31,9 @@ export default function EditCurriculumPage({
       <AdminGate>
         <CurriculumEditor params={params} />
       </AdminGate>
+      <Suspense>
+        <Connection />
+      </Suspense>
     </main>
   );
 }

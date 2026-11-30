@@ -3,8 +3,10 @@ import Link from "next/link";
 import { CONTACT_EMAIL, DocPage } from "@/components/doc-page";
 
 export const metadata: Metadata = {
-  title: "Guía para moderadores · MallaHub",
-  description: "Cómo revisar aportes y resolver reportes en MallaHub.",
+  alternates: { canonical: "/ayuda/moderacion" },
+  title: "Guía para moderadores",
+  description:
+    "Guía para moderadores de MallaHub: revisa aportes, aplica criterios de publicación y resuelve reportes de la comunidad.",
 };
 
 const SECTIONS: [string, string][] = [

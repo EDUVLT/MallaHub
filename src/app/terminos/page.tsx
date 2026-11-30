@@ -3,8 +3,10 @@ import Link from "next/link";
 import { CONTACT_EMAIL, DocPage } from "@/components/doc-page";
 
 export const metadata: Metadata = {
-  title: "Términos de uso · MallaHub",
-  description: "Condiciones para usar MallaHub y aportar recursos.",
+  alternates: { canonical: "/terminos" },
+  title: "Términos de uso",
+  description:
+    "Consulta las condiciones de uso de MallaHub, las reglas para compartir recursos académicos y las responsabilidades de quienes participan.",
 };
 
 const SECTIONS: [string, string][] = [

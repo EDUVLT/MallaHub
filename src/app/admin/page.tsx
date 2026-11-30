@@ -3,7 +3,10 @@ import { PanelShell } from "@/components/panel/panel-shell";
 import { AdminGate } from "./admin-gate";
 import { Catalog } from "./catalog";
 
-export const metadata: Metadata = { title: "Administración · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Administración",
+};
 
 export default function AdminPage() {
   return (

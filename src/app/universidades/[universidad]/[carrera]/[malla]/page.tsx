@@ -1,17 +1,41 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OriginBadge } from "@/components/brand/curriculum-badges";
+import { JsonLd } from "@/components/json-ld";
 import { ReportButton } from "@/components/moderation/report-button";
 import { LoadingSwap } from "@/components/motion/transitions";
-import { serverApi } from "@/lib/api/server";
+import { getCurriculum } from "@/lib/api/seo";
+import { clip, curriculumLabel, SITE_URL } from "@/lib/site";
 import { CurriculumSkeleton } from "./curriculum-skeleton";
 import { CurriculumPlanner } from "./planner";
 
 type Params = PageProps<"/universidades/[universidad]/[carrera]/[malla]">;
 
 export async function generateMetadata({ params }: Params) {
-  const { carrera, malla } = await params;
-  return { title: `${carrera} · ${malla} · MallaHub` };
+  const { universidad, carrera, malla } = await params;
+  const { data, response } = await getCurriculum(universidad, carrera, malla);
+  // En los metadatos, notFound() aún puede fijar el estado 404 (la página ya hace streaming).
+  if (response.status === 404) notFound();
+  if (!data) return { title: "Malla curricular" };
+  const label = curriculumLabel(data.name);
+  const title = `Malla ${label} de ${data.program.name} · ${data.university.shortName ?? data.university.name}`;
+  const description = clip(
+    `Malla ${label} de ${data.program.name} en ${data.university.name}: ${data.entries.length} cursos, ${data.terms} ciclos y ${data.totalCredits} créditos. Consulta requisitos y planifica tu avance.`,
+  );
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `/universidades/${universidad}/${carrera}/${malla}`,
+    },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: "MallaHub",
+      locale: "es_PE",
+    },
+  };
 }
 
 export default function CurriculumPage({ params }: Params) {
@@ -26,15 +50,7 @@ export default function CurriculumPage({ params }: Params) {
 
 async function Curriculum({ params }: Pick<Params, "params">) {
   const { universidad, carrera, malla } = await params;
-  const api = await serverApi();
-  const { data, response } = await api.GET(
-    "/api/academic/universities/{university}/programs/{program}/curricula/{curriculum}",
-    {
-      params: {
-        path: { university: universidad, program: carrera, curriculum: malla },
-      },
-    },
-  );
+  const { data, response } = await getCurriculum(universidad, carrera, malla);
   if (response.status === 404) notFound();
   if (!data) {
     return (
@@ -49,6 +65,38 @@ async function Curriculum({ params }: Pick<Params, "params">) {
   const official = data.origin === "official";
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Universidades",
+              item: `${SITE_URL}/universidades`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: data.university.name,
+              item: `${SITE_URL}/universidades/${universidad}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: data.program.name,
+              item: `${SITE_URL}/universidades/${universidad}/${carrera}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 4,
+              name: data.name,
+              item: `${SITE_URL}/universidades/${universidad}/${carrera}/${malla}`,
+            },
+          ],
+        }}
+      />
       <div className="flex flex-col gap-2">
         <nav className="eyebrow">
           <Link
@@ -57,7 +105,21 @@ async function Curriculum({ params }: Pick<Params, "params">) {
           >
             Universidades
           </Link>{" "}
-          / {university}
+          /{" "}
+          <Link
+            href={`/universidades/${universidad}`}
+            className="tap inline-flex items-center hover:text-foreground"
+          >
+            {university}
+          </Link>{" "}
+          /{" "}
+          <Link
+            href={`/universidades/${universidad}/${carrera}`}
+            className="tap inline-flex items-center hover:text-foreground"
+          >
+            {data.program.name}
+          </Link>{" "}
+          / {data.name}
         </nav>
         <h1 className="text-2xl font-semibold tracking-tight">
           {data.program.name} · {data.name}

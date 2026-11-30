@@ -1,18 +1,47 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { OriginBadge } from "@/components/brand/curriculum-badges";
+import { JsonLd } from "@/components/json-ld";
 import { MissingCurriculum } from "@/components/missing-curriculum";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { SearchForm } from "@/components/search-form";
 import { SkeletonCard, SkeletonRegion } from "@/components/ui/skeleton";
 import { curriculumHref } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
+import { SITE_URL } from "@/lib/site";
 import { AccountDeletedNotice } from "./account-deleted-notice";
 import { GraphPreview } from "./graph-preview";
+
+// La canónica va por página: si la pusiera el layout, las páginas sin una propia apuntarían al inicio.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
     <main className="mx-auto grid w-full max-w-5xl flex-1 content-center gap-x-16 gap-y-10 px-4 py-16 md:grid-cols-[minmax(0,1fr)_auto] md:py-24">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "MallaHub",
+          url: SITE_URL,
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${SITE_URL}/buscar?q={search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "EDUVLT",
+          url: SITE_URL,
+          logo: `${SITE_URL}/icon.svg`,
+          sameAs: ["https://github.com/eduvlt/MallaHub"],
+        }}
+      />
       <div className="flex flex-col gap-6">
         <Suspense>
           <AccountDeletedNotice />

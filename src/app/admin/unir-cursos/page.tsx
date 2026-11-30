@@ -3,7 +3,10 @@ import { PanelShell } from "@/components/panel/panel-shell";
 import { AdminGate } from "../admin-gate";
 import { CourseMerge } from "./course-merge";
 
-export const metadata: Metadata = { title: "Unir cursos · MallaHub" };
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "Unir cursos",
+};
 
 export default function CourseMergePage() {
   return (

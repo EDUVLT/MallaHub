@@ -4,9 +4,10 @@ import { CONTACT_EMAIL, DocPage } from "@/components/doc-page";
 import { requestCurriculumHref } from "@/components/missing-curriculum";
 
 export const metadata: Metadata = {
-  title: "Ayuda · MallaHub",
+  alternates: { canonical: "/ayuda" },
+  title: "Ayuda",
   description:
-    "Cómo explorar mallas, aportar y reportar recursos, y llevar tu avance en MallaHub.",
+    "Aprende a explorar mallas y cursos, aportar recursos, reportar problemas e importar o sincronizar tu avance académico en MallaHub.",
 };
 
 const SECTIONS: [string, string][] = [

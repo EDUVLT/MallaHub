@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { NOJALO_WEB } from "@/components/nojalo-tip";
 import { SiteHeader } from "@/components/site-header";
+import { isIndexable, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,9 +24,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MallaHub",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "MallaHub", template: "%s · MallaHub" },
   description:
-    "Mallas curriculares, cursos y recursos académicos compartidos por la comunidad. Un proyecto de EDUVLT.",
+    "Explora mallas curriculares y cursos por universidad, consulta prerrequisitos y recursos, y organiza tu avance académico ciclo por ciclo.",
+  applicationName: "MallaHub",
+  openGraph: { siteName: "MallaHub", locale: "es_PE", type: "website" },
+  twitter: { card: "summary_large_image" },
+  robots: { index: isIndexable, follow: isIndexable },
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

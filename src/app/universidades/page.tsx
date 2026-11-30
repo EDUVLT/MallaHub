@@ -15,7 +15,12 @@ import { Pagination, pageFrom } from "@/components/ui/pagination";
 import { curriculumHref } from "@/lib/api/academic";
 import { serverApi } from "@/lib/api/server";
 
-export const metadata: Metadata = { title: "Universidades · MallaHub" };
+export const metadata: Metadata = {
+  title: "Universidades",
+  description:
+    "Explora universidades y carreras con mallas curriculares publicadas. Consulta cursos, créditos y prerrequisitos para organizar tu avance académico.",
+  alternates: { canonical: "/universidades" },
+};
 
 export default function UniversitiesPage({
   searchParams,
@@ -75,7 +80,14 @@ async function UniversityList({
         {data.slice((page - 1) * 20, page * 20).map((u) => (
           <Card key={u.id} id={u.slug} className="scroll-mt-6">
             <CardHeader>
-              <CardTitle>{u.shortName ?? u.name}</CardTitle>
+              <CardTitle>
+                <Link
+                  href={`/universidades/${u.slug}`}
+                  className="underline underline-offset-4"
+                >
+                  {u.shortName ?? u.name}
+                </Link>
+              </CardTitle>
               <CardDescription>
                 {u.shortName ? `${u.name} · ` : ""}
                 {u.country.name}
@@ -84,7 +96,12 @@ async function UniversityList({
             <CardContent className="flex flex-col gap-3">
               {u.programs.map((p) => (
                 <div key={p.id} className="flex flex-col gap-1">
-                  <span className="font-medium">{p.name}</span>
+                  <Link
+                    href={`/universidades/${u.slug}/${p.slug}`}
+                    className="font-medium underline underline-offset-4"
+                  >
+                    {p.name}
+                  </Link>
                   <ul className="flex flex-col gap-1.5 text-sm">
                     {p.curricula.map((c) => (
                       <li

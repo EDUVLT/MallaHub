@@ -5,7 +5,10 @@ import { LoadingSwap } from "@/components/motion/transitions";
 import { serverApi } from "@/lib/api/server";
 import { NewThreadForm } from "./new-thread-form";
 
-export const metadata = { title: "Nuevo tema · MallaHub" };
+export const metadata = {
+  robots: { index: false, follow: false },
+  title: "Nuevo tema",
+};
 
 export default function NewThreadPage({
   params,
