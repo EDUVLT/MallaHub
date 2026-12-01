@@ -148,6 +148,12 @@ export function previewImport(
       .filter((e) => e.code)
       .map((e) => [String(e.code).toUpperCase(), e]),
   );
+  const entryByName = new Map(
+    curriculum.entries
+      .filter((e) => !e.isSlot && e.name)
+      .map((e) => [clean(e.name), e]),
+  );
+  const usedEntries = new Set<string>();
   const freeSlots = curriculum.entries
     .filter((e) => e.isSlot)
     .sort((a, b) => a.term - b.term || a.position - b.position);
@@ -202,6 +208,8 @@ export function previewImport(
     );
 
     let entryId = entryByCode.get(last.code)?.id;
+    if (!entryId && last.name) entryId = entryByName.get(clean(last.name))?.id;
+    if (entryId && usedEntries.has(entryId)) continue;
     if (entryId) {
       matched++;
     } else {
@@ -213,6 +221,7 @@ export function previewImport(
       entryId = slot.id;
       out.electives.push({ code: last.code, name: last.name, slot: slot.name });
     }
+    usedEntries.add(entryId);
     out.entries[entryId] = { status, period: last.period, enrollment };
     out.counts[status]++;
     if (enrollment > 1) out.repeated.push({ name: last.name, enrollment });

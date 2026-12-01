@@ -17,6 +17,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api/client";
 import {
+  appearanceLabel,
+  type CourseAppearance,
+} from "@/lib/api/course-curricula";
+import {
   ACCEPT,
   type Authorship,
   formatSize,
@@ -72,7 +76,15 @@ type Access = "loading" | "anonymous" | "not-allowed" | "allowed";
 const inputClass =
   "w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30";
 
-export function ContributeForm({ courseId }: { courseId: string }) {
+export function ContributeForm({
+  courseId,
+  appearances,
+  selectedCurriculumId,
+}: {
+  courseId: string;
+  appearances: CourseAppearance[];
+  selectedCurriculumId?: string;
+}) {
   const router = useRouter();
   const [access, setAccess] = useState<Access>("loading");
   const [kind, setKind] = useState<ResourceKind>("notes");
@@ -134,6 +146,7 @@ export function ContributeForm({ courseId }: { courseId: string }) {
 
     const body: SubmitBody = {
       courseId,
+      ...(text("curriculumId") ? { curriculumId: text("curriculumId") } : {}),
       kind,
       title: text("title") ?? "",
       description: text("description"),
@@ -242,6 +255,35 @@ export function ContributeForm({ courseId }: { courseId: string }) {
   return (
     <form onSubmit={onSubmit} aria-busy={busy}>
       <FieldGroup>
+        {appearances.length > 0 && (
+          <Field>
+            <FieldLabel htmlFor="curriculumId">
+              ¿Para qué malla es?{" "}
+              <span className="font-normal text-muted-foreground">
+                (opcional)
+              </span>
+            </FieldLabel>
+            <select
+              id="curriculumId"
+              name="curriculumId"
+              defaultValue={selectedCurriculumId ?? ""}
+              className={cn(inputClass, "h-11")}
+            >
+              <option value="">Cualquier malla</option>
+              {appearances.map((appearance) => (
+                <option
+                  key={appearance.curriculum.id}
+                  value={appearance.curriculum.id}
+                >
+                  {appearanceLabel(appearance, appearances)}
+                </option>
+              ))}
+            </select>
+            <FieldDescription>
+              Déjalo en «Cualquier malla» si sirve para todas.
+            </FieldDescription>
+          </Field>
+        )}
         <Field>
           <FieldLabel htmlFor="kind">¿Qué compartes?</FieldLabel>
           <select

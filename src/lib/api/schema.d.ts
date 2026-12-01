@@ -1242,6 +1242,7 @@ export interface components {
         shortName: string | null;
       };
       appearances: {
+        code: string | null;
         curriculum: {
           id: string;
           slug: string;
@@ -1346,6 +1347,7 @@ export interface components {
       courseId: string | null;
     };
     UpdateCurriculumEntry: {
+      code?: string | null;
       term?: number;
       credits?: number | null;
       minCredits?: number | null;
@@ -1454,6 +1456,11 @@ export interface components {
       reason: string;
     };
     ResourceList: {
+      curriculum: {
+        id: string;
+        name: string;
+        slug: string;
+      } | null;
       likes: number;
       dislikes: number;
       id: string;
@@ -1504,6 +1511,11 @@ export interface components {
       createdAt: string;
     }[];
     MyResourceList: {
+      curriculum: {
+        id: string;
+        name: string;
+        slug: string;
+      } | null;
       likes: number;
       dislikes: number;
       id: string;
@@ -1658,6 +1670,11 @@ export interface components {
       avgResolutionHours: number | null;
     };
     ReviewQueue: {
+      curriculum: {
+        id: string;
+        name: string;
+        slug: string;
+      } | null;
       likes: number;
       dislikes: number;
       id: string;
@@ -1748,6 +1765,11 @@ export interface components {
     };
     ModerationHistory: {
       id: string;
+      curriculum: {
+        id: string;
+        name: string;
+        slug: string;
+      } | null;
       /** @enum {string} */
       action:
         | "resource.approved"
@@ -3208,6 +3230,7 @@ export interface operations {
     parameters: {
       query: {
         courseId: string;
+        curriculumId?: string;
         kind?:
           | "syllabus"
           | "notes"
@@ -3248,6 +3271,7 @@ export interface operations {
       content: {
         "application/json": {
           courseId: string;
+          curriculumId?: string | null;
           /** @enum {string} */
           kind:
             | "syllabus"
@@ -3327,6 +3351,7 @@ export interface operations {
     parameters: {
       query: {
         courseId: string;
+        curriculumId?: string;
         kind?:
           | "syllabus"
           | "notes"

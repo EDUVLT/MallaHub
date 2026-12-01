@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/json-ld";
 import { ReportButton } from "@/components/moderation/report-button";
 import { LoadingSwap } from "@/components/motion/transitions";
 import { curriculumHref, KIND_LABEL } from "@/lib/api/academic";
+import { publishedAppearances } from "@/lib/api/course-curricula";
 import { getCourse, getCourseCounts } from "@/lib/api/seo";
 import { clip, SITE_URL } from "@/lib/site";
 import { CourseDiscussions } from "./course-discussions";
@@ -20,10 +21,12 @@ export async function generateMetadata({
   if (response.status === 404) notFound();
   if (!data) return { title: "Curso" };
   const counts = await getCourseCounts(id);
-  const appearance = data.appearances.find(
-    (a) => a.curriculum.status === "published",
-  );
-  const title = `${data.code ? `${data.code} ` : ""}${data.name} · ${data.university.shortName ?? data.university.name}`;
+  const appearance =
+    publishedAppearances(data).find((a) => a.curriculum.id === query.malla) ??
+    publishedAppearances(data)[0];
+  const code =
+    appearance?.curriculum.id === query.malla ? appearance.code : data.code;
+  const title = `${code ? `${code} ` : ""}${data.name} · ${data.university.shortName ?? data.university.name}`;
   // Las cifras van primero: son lo que distingue un curso de otro en el buscador.
   const totals = [
     counts.resources ? `${counts.resources} recursos` : "",
@@ -77,11 +80,12 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
   // Se llega desde una malla con ?malla=<id>: volver a ella y mostrarla primero.
   const from =
     typeof query.malla === "string"
-      ? data.appearances.find((a) => a.curriculum.id === query.malla)
+      ? publishedAppearances(data).find((a) => a.curriculum.id === query.malla)
       : undefined;
   const appearances = from
     ? [from, ...data.appearances.filter((a) => a !== from)]
     : data.appearances;
+  const code = from ? from.code : data.code;
 
   return (
     <>
@@ -116,7 +120,7 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
           "@context": "https://schema.org",
           "@type": "Course",
           name: data.name,
-          ...(data.code ? { courseCode: data.code } : {}),
+          ...(code ? { courseCode: code } : {}),
           description:
             data.description ??
             `${data.name}, curso de ${data.university.name}.`,
@@ -159,7 +163,7 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
         )}
         <p className="text-sm text-muted-foreground">
           {data.university.shortName ?? data.university.name}
-          {data.code ? ` · ${data.code}` : ""}
+          {code ? ` · ${code}` : ""}
         </p>
         <h1 className="text-2xl font-semibold tracking-tight">{data.name}</h1>
         {data.description && (
@@ -199,6 +203,11 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
             >
               {a.program.name} · {a.curriculum.name}
             </Link>
+            {a.code && (
+              <span className="font-mono text-xs text-muted-foreground">
+                {a.code}
+              </span>
+            )}
             <p className="text-muted-foreground">
               Ciclo {a.term} · {KIND_LABEL[a.kind]}
               {a.credits != null ? ` · ${a.credits} créditos` : ""}
@@ -229,6 +238,8 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
         kind={typeof query.tipo === "string" ? query.tipo : undefined}
         page={query.pagina}
         discussionsPage={query.debates}
+        appearances={publishedAppearances(data)}
+        curriculumId={from?.curriculum.id}
       />
 
       <CourseDiscussions
@@ -236,6 +247,7 @@ async function Course({ params, searchParams }: PageProps<"/cursos/[id]">) {
         page={query.debates}
         resourcePage={query.pagina}
         kind={typeof query.tipo === "string" ? query.tipo : undefined}
+        curriculumId={from?.curriculum.id}
       />
     </>
   );

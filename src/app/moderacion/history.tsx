@@ -98,6 +98,11 @@ export function History({ onChange }: { onChange: () => void }) {
               {e.note && (
                 <p className="text-xs text-muted-foreground">{e.note}</p>
               )}
+              {e.curriculum && (
+                <p className="text-xs text-muted-foreground">
+                  Malla {e.curriculum.name.replace(/^malla\s+/i, "")}
+                </p>
+              )}
               <time dateTime={e.at} className="text-xs text-muted-foreground">
                 {formatDate(e.at)}
               </time>

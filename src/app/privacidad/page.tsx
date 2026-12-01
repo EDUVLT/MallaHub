@@ -81,8 +81,8 @@ export default function PrivacyPage() {
           <tr>
             <td>
               Recursos que aportas: archivo o enlace, título, descripción,
-              autor, fuente, licencia y, si es material del docente, cómo consta
-              su permiso
+              autor, fuente, licencia, malla asociada si la elegiste y, si es
+              material del docente, cómo consta su permiso
             </td>
             <td>Revisarlos y publicarlos.</td>
           </tr>

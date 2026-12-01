@@ -17,11 +17,13 @@ export async function CourseDiscussions({
   page,
   resourcePage,
   kind,
+  curriculumId,
 }: {
   courseId: string;
   page?: string | string[];
   resourcePage?: string | string[];
   kind?: string;
+  curriculumId?: string;
 }) {
   const api = await serverApi();
   const { data, error } = await api.GET("/api/discussions", {
@@ -31,6 +33,7 @@ export async function CourseDiscussions({
   const currentPage = pageFrom(page, threads.length, 10);
   const resourceQuery = new URLSearchParams();
   if (kind) resourceQuery.set("tipo", kind);
+  if (curriculumId) resourceQuery.set("malla", curriculumId);
   if (typeof resourcePage === "string" && /^[1-9]\d*$/.test(resourcePage))
     resourceQuery.set("pagina", resourcePage);
   const hrefFor = (next: number) => {

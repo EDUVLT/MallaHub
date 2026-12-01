@@ -12,6 +12,7 @@ import {
   type ResourceSummary,
   STATUS_LABEL,
 } from "@/lib/api/resources";
+import { curriculumLabel } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { ResourcePreview } from "./resource-preview";
 import { ResourceVoteControl } from "./resource-votes";
@@ -123,6 +124,11 @@ export function ResourceCard({
             </span>
           )}
           <span>Subido por {r.uploadedBy}</span>
+          {r.curriculum && (
+            <span className="rounded-md border border-border px-1.5 py-0.5 text-muted-foreground">
+              Malla {curriculumLabel(r.curriculum.name)}
+            </span>
+          )}
         </p>
         {meta}
         {reportable && <ResourceVoteControl resource={r} />}
