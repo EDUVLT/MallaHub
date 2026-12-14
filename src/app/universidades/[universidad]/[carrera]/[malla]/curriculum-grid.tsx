@@ -824,10 +824,11 @@ function Details({
           )}
         </div>
       </div>
+      {/* El avance va antes de la lista de electivos: es larga y lo sacaría de la vista. */}
+      {plan && <PlanControls key={entry.id} entry={entry} plan={plan} />}
       {entry.isSlot && plan && (
         <ElectiveChooser entry={entry} curriculum={curriculum} plan={plan} />
       )}
-      {plan && <PlanControls key={entry.id} entry={entry} plan={plan} />}
     </section>
   );
 }

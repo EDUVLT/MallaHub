@@ -477,7 +477,8 @@ function PlanOverview({
   const available = curriculum.entries
     .filter((e) => stats.available.has(e.id))
     .sort((a, b) => a.term - b.term || a.position - b.position);
-  const byPeriod = stats.periods.map((period) => ({
+  // Lo más reciente primero: el período actual es el que más se consulta.
+  const byPeriod = [...stats.periods].reverse().map((period) => ({
     period,
     courses: curriculum.entries.filter((e) => entries[e.id]?.period === period),
   }));
